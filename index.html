@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProjectFlow — Collaborative Project Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+/*──────────────────────────────────────────────
+  DESIGN TOKENS
+──────────────────────────────────────────────*/
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Brand palette */
+  --indigo-50:  #eef2ff; --indigo-100: #e0e7ff;
+  --indigo-500: #6366f1; --indigo-600: #4f46e5;
+  --indigo-700: #4338ca; --indigo-900: #312e81;
+
+  --violet-500: #8b5cf6; --violet-600: #7c3aed;
+
+  --emerald-500: #10b981; --emerald-600: #059669;
+  --amber-500:   #f59e0b; --amber-600:   #d97706;
+  --rose-500:    #f43f5e; --rose-600:    #e11d48;
+  --sky-500:     #0ea5e9; --sky-600:     #0284c7;
+
+  --gray-50:  #f9fafb; --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb; --gray-300: #d1d5db;
+  --gray-400: #9ca3af; --gray-500: #6b7280;
+  --gray-600: #4b5563; --gray-700: #374151;
+  --gray-800: #1f2937; --gray-900: #111827;
+  --white: #ffffff;
+
+  /* Semantic */
+  --bg:        #f0f1f5;
+  --surface:   #ffffff;
+  --surface-2: #f9fafb;
+  --surface-3: #f3f4f6;
+  --border:    rgba(0,0,0,.07);
+  --border-2:  rgba(0,0,0,.11);
+  --text:      #111827;
+  --text-2:    #4b5563;
+  --text-3:    #9ca3af;
+
+  --primary:   #4f46e5;
+  --primary-h: #4338ca;
+  --primary-l: #eef2ff;
+  --primary-m: rgba(79,70,229,.15);
+
+  --success:   #10b981;
+  --warn:      #f59e0b;
+  --danger:    #f43f5e;
+
+  /* Geometry */
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  14px;
+  --r-xl:  20px;
+  --r-2xl: 28px;
+
+  /* Shadows */
+  --s-xs: 0 1px 2px rgba(0,0,0,.05);
+  --s-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  --s-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --s-lg: 0 10px 30px rgba(0,0,0,.10), 0 4px 8px rgba(0,0,0,.05);
+  --s-xl: 0 20px 60px rgba(0,0,0,.12), 0 8px 16px rgba(0,0,0,.06);
+}
+
+/*──────────────────────────────────────────────
+  RESET & BASE
+──────────────────────────────────────────────*/
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { cursor:pointer; font-family:var(--font-body); border:none; outline:none; }
+input,textarea,select { font-family:var(--font-body); outline:none; }
+a { text-decoration:none; color:inherit; }
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--gray-300); border-radius:3px; }
+
+/*──────────────────────────────────────────────
+  LAYOUT SHELLS
+──────────────────────────────────────────────*/
+#auth-shell { display:flex; height:100vh; overflow:hidden; }
+#app-shell  { display:none; flex-direction:column; height:100vh; overflow:hidden; }
+
+/*──────────────────────────────────────────────
+  AUTH — LEFT PANEL
+──────────────────────────────────────────────*/
+.auth-left {
+  width: 45%;
+  background: linear-gradient(145deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%);
+  display: flex; flex-direction: column;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.auth-left::before {
+  content:'';
+  position:absolute; inset:0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.auth-left-orb {
+  position:absolute;
+  border-radius:50%;
+  filter: blur(60px);
+  opacity: .25;
+}
+.orb1 { width:320px; height:320px; background:#a78bfa; top:-80px; right:-80px; }
+.orb2 { width:200px; height:200px; background:#38bdf8; bottom:60px; left:20px; }
+
+.auth-brand {
+  display:flex; align-items:center; gap:10px;
+  font-family:var(--font-display);
+  font-size:22px; font-weight:700; color:#fff;
+  position:relative; z-index:1;
+}
+.auth-brand-icon {
+  width:38px; height:38px; border-radius:var(--r-md);
+  background:rgba(255,255,255,.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:#fff;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.25);
+}
+
+.auth-left-content {
+  margin-top: auto; margin-bottom: auto;
+  position:relative; z-index:1;
+}
+.auth-left-headline {
+  font-family:var(--font-display);
+  font-size:38px; font-weight:800;
+  color:#fff; line-height:1.15;
+  letter-spacing:-.02em;
+  margin-bottom:16px;
+}
+.auth-left-sub {
+  font-size:15px; color:rgba(255,255,255,.7);
+  line-height:1.7; max-width:340px;
+}
+
+.auth-features {
+  margin-top:36px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.auth-feature {
+  display:flex; align-items:center; gap:12px;
+}
+.auth-feature-icon {
+  width:36px; height:36px; border-radius:var(--r-sm);
+  background:rgba(255,255,255,.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; color:#fff; flex-shrink:0;
+  border:1px solid rgba(255,255,255,.2);
+}
+.auth-feature-text { font-size:13px; color:rgba(255,255,255,.8); font-weight:500; }
+
+.auth-demo-accounts {
+  margin-top:32px;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r-lg);
+  padding:16px;
+  backdrop-filter:blur(10px);
+  position:relative;z-index:1;
+}
+.auth-demo-title {
+  font-size:11px; font-weight:600; color:rgba(255,255,255,.6);
+  text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px;
+}
+.auth-demo-grid { display:flex; flex-direction:column; gap:6px; }
+.auth-demo-btn {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 10px; border-radius:var(--r-md);
+  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.15);
+  cursor:pointer; transition:all .15s; color:#fff;
+}
+.auth-demo-btn:hover { background:rgba(255,255,255,.2); }
+.auth-demo-av {
+  width:28px; height:28px; border-radius:50%;
+  font-size:11px; font-weight:600;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.auth-demo-name { font-size:13px; font-weight:500; }
+.auth-demo-email { font-size:11px; opacity:.6; }
+
+/* EmailJS config panel */
+.auth-emailjs-config {
+  margin-top:12px; padding:12px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:var(--r-md);
+}
+.auth-emailjs-title {
+  font-size:11px; font-weight:700;
+  color:rgba(255,255,255,.7);
+  text-transform:uppercase; letter-spacing:.05em;
+  margin-bottom:8px; display:flex; align-items:center; gap:5px;
+}
+.auth-emailjs-badge {
+  font-size:9px; background:rgba(255,255,255,.15);
+  border-radius:4px; padding:1px 5px;
+  font-weight:600; letter-spacing:.03em; color:rgba(255,255,255,.6);
+  text-transform:uppercase;
+}
+.auth-emailjs-fields { display:flex; flex-direction:column; gap:5px; margin-bottom:8px; }
+.auth-emailjs-input {
+  width:100%; padding:6px 9px;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r-sm); font-size:12px; color:#fff;
+  font-family:var(--font-body);
+}
+.auth-emailjs-input::placeholder { color:rgba(255,255,255,.4); }
+.auth-emailjs-input:focus { outline:none; border-color:rgba(255,255,255,.5); }
+.auth-emailjs-save {
+  padding:6px 12px; border-radius:var(--r-sm);
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+  color:#fff; font-size:12px; font-weight:600;
+  cursor:pointer; transition:all .15s; font-family:var(--font-body);
+}
+.auth-emailjs-save:hover { background:rgba(255,255,255,.3); }
+
+/* OTP send status */
+.otp-sending {
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; color:var(--text-2);
+  background:var(--surface-2); border:1px solid var(--border-2);
+  border-radius:var(--r-md); padding:11px 14px; margin-bottom:16px;
+}
+.otp-sent-ok {
+  display:flex; align-items:center; gap:8px;
+  font-size:13px; color:#16a34a;
+  background:#f0fdf4; border:1px solid #86efac;
+  border-radius:var(--r-md); padding:11px 14px; margin-bottom:16px;
+}
+.otp-sent-ok i { font-size:17px; flex-shrink:0; }
+.otp-fallback-box {
+  display:flex; align-items:flex-start; gap:10px;
+  font-size:13px; color:#1e3a5f;
+  background:#eff6ff; border:1px solid #93c5fd;
+  border-radius:var(--r-md); padding:12px 14px; margin-bottom:16px;
+}
+.otp-fallback-box i { font-size:18px; color:#3b82f6; flex-shrink:0; margin-top:1px; }
+.otp-fallback-code {
+  display:block; font-size:28px; font-weight:800;
+  letter-spacing:.12em; color:#1d4ed8;
+  font-family:var(--font-display); margin:6px 0 2px;
+}
+
+/*──────────────────────────────────────────────
+  AUTH — RIGHT PANEL
+──────────────────────────────────────────────*/
+.auth-right {
+  flex:1;
+  display:flex; align-items:center; justify-content:center;
+  padding:40px;
+  overflow-y:auto;
+  background: var(--surface);
+}
+.auth-form-card { width:100%; max-width:400px; }
+.auth-form-title {
+  font-family:var(--font-display);
+  font-size:26px; font-weight:700;
+  color:var(--text); margin-bottom:6px;
+}
+.auth-form-sub { font-size:14px; color:var(--text-3); margin-bottom:28px; }
+
+.tab-row {
+  display:flex; gap:0;
+  background:var(--gray-100);
+  border-radius:var(--r-lg);
+  padding:4px; margin-bottom:24px;
+}
+.tab-btn {
+  flex:1; padding:9px;
+  border-radius:var(--r-md);
+  font-size:13px; font-weight:500;
+  color:var(--text-3); background:transparent; border:none;
+  cursor:pointer; transition:all .2s;
+}
+.tab-btn.active {
+  background:var(--surface);
+  color:var(--primary);
+  box-shadow:var(--s-sm);
+}
+
+.field { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.field label { font-size:12px; font-weight:600; color:var(--text-2); letter-spacing:.01em; }
+.field-wrap { position:relative; }
+.field-icon {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%);
+  color:var(--text-3); font-size:17px; pointer-events:none;
+}
+.f-input {
+  width:100%; padding:10px 12px 10px 38px;
+  border:1.5px solid var(--gray-200);
+  border-radius:var(--r-md);
+  font-size:14px; background:var(--surface); color:var(--text);
+  transition:all .18s;
+}
+.f-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+.f-input::placeholder { color:var(--text-3); }
+.f-input.no-icon { padding-left:12px; }
+
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.btn-full {
+  width:100%; padding:12px;
+  border-radius:var(--r-md); font-size:14px; font-weight:600;
+  font-family:var(--font-body); transition:all .18s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-primary-full {
+  background:linear-gradient(135deg, var(--indigo-600) 0%, var(--violet-600) 100%);
+  color:#fff; border:none; margin-top:4px;
+  box-shadow:0 4px 15px rgba(79,70,229,.35);
+}
+.btn-primary-full:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(79,70,229,.45); }
+.btn-primary-full:active { transform:translateY(0); }
+
+/* OTP screen */
+.otp-header { text-align:center; margin-bottom:24px; }
+.otp-icon-wrap {
+  width:64px; height:64px; border-radius:var(--r-xl);
+  background:linear-gradient(135deg, var(--indigo-100), var(--indigo-50));
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 16px; font-size:28px; color:var(--primary);
+  border:1px solid var(--indigo-100);
+}
+.otp-title { font-family:var(--font-display); font-size:22px; font-weight:700; }
+.otp-sub { font-size:13px; color:var(--text-3); margin-top:6px; }
+.otp-sub strong { color:var(--text); }
+.otp-digits { display:flex; gap:10px; justify-content:center; margin:24px 0; }
+.otp-digit {
+  width:52px; height:60px;
+  border:2px solid var(--gray-200);
+  border-radius:var(--r-md); font-size:26px; font-weight:700;
+  text-align:center; color:var(--text);
+  background:var(--surface); transition:all .18s;
+  font-family:var(--font-display);
+}
+.otp-digit:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+.otp-digit.filled { border-color:var(--primary); background:var(--primary-l); color:var(--primary); }
+.otp-resend { text-align:center; font-size:13px; color:var(--text-3); }
+.otp-resend button { color:var(--primary); font-weight:600; background:none; border:none; cursor:pointer; }
+.otp-resend button:hover { text-decoration:underline; }
+.otp-simulated {
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:1px solid #86efac;
+  border-radius:var(--r-md); padding:12px 14px; margin-bottom:18px;
+  display:flex; align-items:flex-start; gap:10px;
+}
+.otp-simulated i { color:#16a34a; font-size:18px; flex-shrink:0; margin-top:1px; }
+.otp-simulated-text { font-size:12px; color:#166534; line-height:1.5; }
+.otp-simulated-code { font-size:22px; font-weight:800; color:#16a34a; letter-spacing:.1em; display:block; margin-top:4px; }
+
+.error-msg {
+  background:#fef2f2; border:1px solid #fecaca;
+  border-radius:var(--r-md); padding:10px 12px; margin-bottom:12px;
+  font-size:13px; color:#dc2626; display:flex; align-items:center; gap:8px;
+}
+.error-msg i { font-size:16px; flex-shrink:0; }
+
+.success-msg {
+  background:#f0fdf4; border:1px solid #86efac;
+  border-radius:var(--r-md); padding:10px 12px; margin-bottom:12px;
+  font-size:13px; color:#16a34a; display:flex; align-items:center; gap:8px;
+}
+
+.divider-text {
+  display:flex; align-items:center; gap:10px;
+  font-size:12px; color:var(--text-3); margin:14px 0;
+}
+.divider-text::before,.divider-text::after { content:''; flex:1; height:1px; background:var(--gray-200); }
+
+/*──────────────────────────────────────────────
+  APP TOPBAR
+──────────────────────────────────────────────*/
+#topbar {
+  height:56px; flex-shrink:0;
+  display:flex; align-items:center; gap:12px; padding:0 16px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:relative; z-index:100;
+}
+.topbar-brand {
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--font-display); font-size:17px; font-weight:700;
+  color:var(--primary);
+}
+.topbar-brand-icon {
+  width:32px; height:32px; border-radius:var(--r-sm);
+  background:linear-gradient(135deg, var(--indigo-600), var(--violet-600));
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; color:#fff;
+}
+.topbar-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.live-badge {
+  display:flex; align-items:center; gap:5px;
+  font-size:11px; color:var(--text-3);
+  background:var(--surface-2); border:1px solid var(--border-2);
+  border-radius:20px; padding:4px 9px;
+}
+.live-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--success);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+
+.icon-btn {
+  position:relative;
+  width:36px; height:36px; border-radius:var(--r-md);
+  background:transparent; border:1px solid var(--border-2);
+  color:var(--text-2); font-size:18px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s;
+}
+.icon-btn:hover { background:var(--surface-2); color:var(--text); }
+.notif-badge {
+  position:absolute; top:-4px; right:-4px;
+  min-width:16px; height:16px; border-radius:10px;
+  background:var(--danger); color:#fff;
+  font-size:10px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  padding:0 3px; border:2px solid var(--surface);
+}
+.user-chip {
+  display:flex; align-items:center; gap:8px;
+  padding:4px 12px 4px 4px;
+  background:var(--surface-2); border:1px solid var(--border-2);
+  border-radius:20px; cursor:pointer; transition:all .15s;
+}
+.user-chip:hover { background:var(--gray-100); }
+.user-chip-name { font-size:13px; font-weight:500; }
+.user-chip-role { font-size:11px; color:var(--text-3); }
+
+/*──────────────────────────────────────────────
+  APP BODY
+──────────────────────────────────────────────*/
+#app-body { display:flex; flex:1; overflow:hidden; }
+
+/*──────────────────────────────────────────────
+  SIDEBAR
+──────────────────────────────────────────────*/
+#sidebar {
+  width:232px; flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  overflow-y:auto; padding:12px 8px;
+}
+.sidebar-section { margin-bottom:4px; }
+.sidebar-label {
+  font-size:10px; font-weight:700; color:var(--text-3);
+  text-transform:uppercase; letter-spacing:.07em;
+  padding:8px 10px 5px;
+}
+.sidebar-item {
+  display:flex; align-items:center; gap:9px;
+  padding:8px 10px; border-radius:var(--r-md);
+  font-size:13px; font-weight:500; color:var(--text-2);
+  cursor:pointer; transition:all .15s;
+  border:none; background:transparent; width:100%; text-align:left;
+}
+.sidebar-item:hover { background:var(--surface-2); color:var(--text); }
+.sidebar-item.active {
+  background:var(--primary-l); color:var(--primary);
+}
+.sidebar-item-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.sidebar-item-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sidebar-item-count {
+  font-size:11px; background:var(--surface-2); color:var(--text-3);
+  border:1px solid var(--border-2); border-radius:10px; padding:1px 7px;
+  flex-shrink:0;
+}
+.sidebar-item.active .sidebar-item-count { background:rgba(79,70,229,.15); color:var(--primary); border-color:transparent; }
+.sidebar-add-btn {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px; border-radius:var(--r-md);
+  font-size:13px; color:var(--text-3);
+  cursor:pointer; transition:all .15s;
+  border:none; background:transparent; width:100%;
+}
+.sidebar-add-btn:hover { background:var(--surface-2); color:var(--text); }
+.sidebar-footer {
+  margin-top:auto; padding-top:10px;
+  border-top:1px solid var(--border);
+}
+.sidebar-footer-btn {
+  display:flex; align-items:center; gap:8px; padding:8px 10px;
+  border-radius:var(--r-md); font-size:13px; color:var(--text-3);
+  cursor:pointer; background:transparent; border:none; width:100%;
+  transition:all .15s;
+}
+.sidebar-footer-btn:hover { background:var(--surface-2); color:var(--text); }
+
+/*──────────────────────────────────────────────
+  MAIN CONTENT
+──────────────────────────────────────────────*/
+#content { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+
+.board-header {
+  padding:16px 20px 0;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.board-header-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.board-proj-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.board-title {
+  font-family:var(--font-display);
+  font-size:18px; font-weight:700; flex:1;
+}
+.board-header-right { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+
+.member-stack { display:flex; align-items:center; padding-left:6px; }
+.member-av {
+  width:28px; height:28px; border-radius:50%;
+  font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid var(--surface); margin-left:-7px;
+  flex-shrink:0;
+}
+.member-av:first-child { margin-left:0; }
+
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 16px; border-radius:var(--r-md);
+  font-size:13px; font-weight:600; font-family:var(--font-body);
+  transition:all .15s; white-space:nowrap; border:none;
+}
+.btn-primary {
+  background:linear-gradient(135deg, var(--indigo-600), var(--violet-600));
+  color:#fff; box-shadow:0 2px 8px rgba(79,70,229,.3);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(79,70,229,.4); }
+.btn-ghost { background:transparent; border:1.5px solid var(--border-2); color:var(--text-2); }
+.btn-ghost:hover { background:var(--surface-2); color:var(--text); }
+.btn-sm { padding:6px 12px; font-size:12px; }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-danger:hover { background:var(--rose-600); }
+
+.progress-bar-row { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+.progress-bar {
+  flex:1; height:4px; background:var(--gray-200);
+  border-radius:2px; overflow:hidden; max-width:200px;
+}
+.progress-fill { height:100%; border-radius:2px; transition:width .5s ease; }
+.progress-text { font-size:12px; color:var(--text-3); font-weight:500; }
+
+/* View tabs */
+.view-tabs { display:flex; gap:2px; padding:0 20px; }
+.view-tab {
+  display:flex; align-items:center; gap:6px;
+  padding:9px 16px;
+  font-size:13px; font-weight:500; color:var(--text-3);
+  background:transparent; border:none; cursor:pointer;
+  border-bottom:2px solid transparent; transition:all .15s;
+}
+.view-tab:hover { color:var(--text); }
+.view-tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+.view-tab i { font-size:15px; }
+
+/* Stats bar */
+.stats-bar {
+  display:flex; gap:8px; padding:10px 20px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0; overflow-x:auto; background:var(--surface);
+}
+.stat-chip {
+  display:flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:var(--r-lg);
+  font-size:12px; font-weight:500; white-space:nowrap;
+  border:1px solid var(--border-2); background:var(--surface);
+}
+
+/*──────────────────────────────────────────────
+  KANBAN
+──────────────────────────────────────────────*/
+.kanban-wrap {
+  display:flex; gap:16px;
+  padding:18px 20px 24px;
+  overflow-x:auto; flex:1; align-items:flex-start;
+}
+.kanban-wrap::-webkit-scrollbar { height:6px; }
+
+.kanban-col {
+  width:290px; flex-shrink:0;
+  display:flex; flex-direction:column; gap:8px;
+}
+.kanban-col-head {
+  display:flex; align-items:center; gap:7px;
+  padding:6px 4px 6px 2px;
+}
+.kanban-col-color { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.kanban-col-name { font-size:13px; font-weight:700; flex:1; }
+.kanban-col-count {
+  font-size:11px; background:var(--surface-2);
+  border:1px solid var(--border-2); border-radius:10px;
+  padding:1px 7px; color:var(--text-3);
+}
+.kanban-col-menu {
+  background:transparent; border:none; color:var(--text-3);
+  padding:3px; border-radius:var(--r-sm); cursor:pointer;
+  font-size:14px; opacity:0; transition:all .15s;
+  display:flex; align-items:center;
+}
+.kanban-col-head:hover .kanban-col-menu { opacity:1; }
+.kanban-col-menu:hover { background:rgba(239,68,68,.1); color:var(--danger); }
+
+.kanban-cards { display:flex; flex-direction:column; gap:8px; min-height:20px; }
+
+.drop-zone {
+  border:2px dashed var(--primary); border-radius:var(--r-md);
+  background:var(--primary-l); min-height:52px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:var(--primary); font-weight:500; gap:6px;
+}
+
+.task-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-md); padding:13px;
+  cursor:pointer; transition:all .18s;
+  box-shadow:var(--s-xs);
+  position:relative; overflow:hidden;
+}
+.task-card::before {
+  content:''; position:absolute;
+  left:0; top:0; bottom:0; width:3px;
+  border-radius:3px 0 0 3px;
+  background:transparent; transition:all .15s;
+}
+.task-card:hover {
+  border-color:rgba(79,70,229,.25);
+  box-shadow:var(--s-md);
+  transform:translateY(-1px);
+}
+.task-card:hover::before { background:var(--primary); }
+.task-card.dragging { opacity:.4; transform:rotate(1.5deg) scale(.98); }
+.task-card-title { font-size:13px; font-weight:600; line-height:1.4; margin-bottom:5px; padding-left:4px; }
+.task-card-desc {
+  font-size:12px; color:var(--text-3); line-height:1.4; margin-bottom:9px; padding-left:4px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.task-card-tags { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:9px; padding-left:4px; }
+.task-tag {
+  font-size:10px; font-weight:600; padding:2px 7px;
+  border-radius:10px; border:1px solid var(--border-2);
+  background:var(--surface-2); color:var(--text-2);
+  text-transform:uppercase; letter-spacing:.03em;
+}
+.task-card-footer { display:flex; align-items:center; justify-content:space-between; padding-left:4px; }
+.task-card-left { display:flex; align-items:center; gap:6px; }
+.task-card-right { display:flex; align-items:center; gap:6px; }
+.prio-badge {
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:11px; font-weight:600; padding:2px 8px; border-radius:10px;
+}
+.prio-badge i { font-size:11px; }
+.task-due { font-size:11px; color:var(--text-3); display:flex; align-items:center; gap:3px; }
+.task-due.overdue { color:var(--danger); font-weight:600; }
+.task-due.today { color:var(--warn); font-weight:600; }
+.task-comments-ct { font-size:11px; color:var(--text-3); display:flex; align-items:center; gap:3px; }
+
+.empty-col {
+  border:2px dashed var(--border-2); border-radius:var(--r-md);
+  padding:24px 16px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  color:var(--text-3); font-size:12px;
+}
+.empty-col i { font-size:22px; opacity:.5; }
+
+.add-task-btn {
+  width:100%; padding:9px;
+  border:1.5px dashed var(--border-2); border-radius:var(--r-md);
+  font-size:12px; font-weight:500; color:var(--text-3);
+  background:transparent; cursor:pointer; transition:all .15s;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.add-task-btn:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-l); }
+
+.add-col-btn {
+  width:280px; flex-shrink:0;
+  display:flex; align-items:center; gap:7px;
+  padding:10px 14px; margin-top:38px;
+  border:1.5px dashed var(--border-2); border-radius:var(--r-md);
+  font-size:13px; font-weight:500; color:var(--text-3);
+  background:transparent; cursor:pointer; transition:all .15s;
+  height:44px;
+}
+.add-col-btn:hover { border-color:var(--primary); color:var(--primary); background:var(--primary-l); }
+.add-col-form {
+  width:280px; flex-shrink:0; padding:12px;
+  background:var(--surface); border:1px solid var(--border-2);
+  border-radius:var(--r-md); box-shadow:var(--s-md);
+  display:flex; flex-direction:column; gap:8px; margin-top:38px;
+}
+
+/*──────────────────────────────────────────────
+  LIST VIEW
+──────────────────────────────────────────────*/
+.list-wrap { flex:1; overflow:hidden; display:flex; flex-direction:column; padding:16px 20px; gap:12px; }
+.list-toolbar { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.list-table-wrap { flex:1; overflow-y:auto; border:1px solid var(--border); border-radius:var(--r-lg); background:var(--surface); }
+.list-table { width:100%; border-collapse:collapse; }
+.list-table thead tr { border-bottom:1px solid var(--border); }
+.list-table th {
+  text-align:left; padding:11px 16px;
+  font-size:11px; font-weight:700; color:var(--text-3);
+  text-transform:uppercase; letter-spacing:.05em;
+  background:var(--surface-2); white-space:nowrap;
+}
+.list-row { border-bottom:1px solid var(--border); cursor:pointer; transition:all .12s; }
+.list-row:last-child { border-bottom:none; }
+.list-row:hover { background:var(--surface-2); }
+.list-row td { padding:11px 16px; vertical-align:middle; }
+.list-task-title { font-size:13px; font-weight:600; }
+
+/*──────────────────────────────────────────────
+  MEMBERS VIEW
+──────────────────────────────────────────────*/
+.members-wrap { flex:1; overflow-y:auto; padding:20px; }
+.members-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+.member-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-lg); padding:18px;
+  display:flex; flex-direction:column; gap:12px;
+  box-shadow:var(--s-xs); transition:all .18s;
+}
+.member-card:hover { box-shadow:var(--s-md); transform:translateY(-1px); }
+.member-card-top { display:flex; align-items:flex-start; gap:12px; }
+.member-card-info { flex:1; min-width:0; }
+.member-card-name { font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.member-card-email { font-size:11px; color:var(--text-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:5px; }
+.member-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 0; border-top:1px solid var(--border); }
+.member-stat { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.member-stat-num { font-size:20px; font-weight:800; font-family:var(--font-display); }
+.member-stat-label { font-size:10px; color:var(--text-3); text-transform:uppercase; letter-spacing:.04em; font-weight:600; }
+
+/*──────────────────────────────────────────────
+  TASK DRAWER
+──────────────────────────────────────────────*/
+.drawer-overlay {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.4);
+  z-index:400; backdrop-filter:blur(2px);
+}
+.drawer {
+  position:fixed; top:0; right:0; bottom:0;
+  width:520px; max-width:95vw;
+  background:var(--surface); z-index:401;
+  display:flex; flex-direction:column;
+  box-shadow:-8px 0 40px rgba(0,0,0,.15);
+  animation:slideInDrawer .2s ease;
+}
+@keyframes slideInDrawer { from{transform:translateX(30px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+.drawer-header {
+  padding:18px 20px 14px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.drawer-header-row { display:flex; align-items:flex-start; gap:10px; }
+.drawer-title { flex:1; font-family:var(--font-display); font-size:17px; font-weight:700; line-height:1.3; }
+.drawer-close {
+  background:transparent; border:none; color:var(--text-3);
+  width:30px; height:30px; border-radius:var(--r-sm);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; cursor:pointer; transition:all .15s; flex-shrink:0;
+}
+.drawer-close:hover { background:var(--surface-2); color:var(--text); }
+.drawer-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
+
+.drawer-body { flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:18px; }
+
+.meta-grid { display:flex; flex-direction:column; gap:9px; }
+.meta-row { display:flex; align-items:center; gap:14px; }
+.meta-lbl { width:82px; flex-shrink:0; font-size:12px; font-weight:600; color:var(--text-3); }
+.meta-sel {
+  padding:5px 8px; font-size:12px; border-radius:var(--r-sm);
+  border:1.5px solid var(--border-2); background:var(--surface);
+  color:var(--text); cursor:pointer; transition:all .15s;
+}
+.meta-sel:focus { border-color:var(--primary); outline:none; }
+
+.section-label { font-size:11px; font-weight:700; color:var(--text-3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+
+.comments-list { display:flex; flex-direction:column; gap:12px; }
+.comment-item { display:flex; gap:10px; }
+.comment-bubble {
+  flex:1; background:var(--surface-2); border:1px solid var(--border);
+  border-radius:0 var(--r-md) var(--r-md) var(--r-md); padding:10px 12px;
+}
+.comment-meta { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.comment-author { font-size:12px; font-weight:700; }
+.comment-time { font-size:11px; color:var(--text-3); }
+.comment-text { font-size:13px; line-height:1.5; }
+.comment-del {
+  background:transparent; border:none; color:var(--text-3);
+  font-size:13px; cursor:pointer; padding:1px 4px; border-radius:3px;
+  margin-left:auto; transition:all .15s;
+}
+.comment-del:hover { color:var(--danger); background:rgba(244,63,94,.1); }
+.no-comments { font-size:13px; color:var(--text-3); padding:8px 0; display:flex; align-items:center; gap:6px; }
+.typing-indicator { font-size:12px; color:var(--text-3); font-style:italic; }
+
+.comment-form { display:flex; gap:10px; align-items:flex-start; }
+.comment-input-wrap { flex:1; }
+.f-textarea {
+  width:100%; padding:10px 12px;
+  border:1.5px solid var(--gray-200); border-radius:var(--r-md);
+  font-size:13px; background:var(--surface); color:var(--text);
+  resize:none; transition:all .18s; min-height:72px;
+}
+.f-textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.12); }
+.ai-assist-btn {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; font-weight:600; color:var(--primary);
+  background:var(--primary-l); border:1px solid rgba(79,70,229,.25);
+  padding:6px 12px; border-radius:var(--r-md); cursor:pointer; transition:all .15s;
+}
+.ai-assist-btn:hover { background:rgba(79,70,229,.18); }
+.ai-assist-btn:disabled { opacity:.6; cursor:not-allowed; }
+.ai-response-box {
+  background:linear-gradient(135deg,rgba(79,70,229,.05),rgba(124,58,237,.05));
+  border:1px solid rgba(79,70,229,.2); border-radius:var(--r-md);
+  padding:12px 14px; font-size:13px; line-height:1.6; color:var(--text);
+  margin-top:8px;
+}
+.ai-response-label { font-size:11px; font-weight:700; color:var(--primary); margin-bottom:6px; display:flex; align-items:center; gap:4px; }
+
+/*──────────────────────────────────────────────
+  MODALS
+──────────────────────────────────────────────*/
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.45);
+  z-index:500; display:flex; align-items:center; justify-content:center;
+  padding:20px; backdrop-filter:blur(2px);
+  animation:fadeOverlay .15s ease;
+}
+@keyframes fadeOverlay { from{opacity:0} to{opacity:1} }
+.modal {
+  background:var(--surface); border-radius:var(--r-xl);
+  width:100%; max-width:480px;
+  box-shadow:var(--s-xl);
+  display:flex; flex-direction:column;
+  max-height:90vh; overflow:hidden;
+  animation:popModal .18s ease;
+}
+@keyframes popModal { from{transform:scale(.94);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-header {
+  padding:20px 22px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+}
+.modal-title { font-family:var(--font-display); font-size:16px; font-weight:700; }
+.modal-body { padding:18px 22px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+.modal-footer {
+  padding:14px 22px; border-top:1px solid var(--border);
+  display:flex; justify-content:flex-end; gap:8px; flex-shrink:0;
+}
+
+/*──────────────────────────────────────────────
+  NOTIFICATIONS DROPDOWN
+──────────────────────────────────────────────*/
+.notif-dropdown {
+  position:fixed; top:56px; right:12px;
+  width:360px; background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-xl); box-shadow:var(--s-xl);
+  z-index:300; overflow:hidden;
+  animation:slideDown .15s ease;
+  display:none;
+}
+.notif-dropdown.open { display:flex; flex-direction:column; }
+@keyframes slideDown { from{transform:translateY(-10px);opacity:0} to{transform:translateY(0);opacity:1} }
+.notif-head {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:14px; font-weight:700; flex-shrink:0;
+}
+.notif-mark-all { font-size:12px; font-weight:600; color:var(--primary); background:none; border:none; cursor:pointer; }
+.notif-mark-all:hover { text-decoration:underline; }
+.notif-list { max-height:380px; overflow-y:auto; padding:6px; }
+.notif-item {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:10px 8px; border-radius:var(--r-md);
+  cursor:pointer; transition:all .12s;
+}
+.notif-item:hover { background:var(--surface-2); }
+.notif-item.unread { background:rgba(79,70,229,.04); }
+.notif-icon-wrap {
+  width:32px; height:32px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; flex-shrink:0;
+}
+.notif-body { flex:1; min-width:0; }
+.notif-msg { font-size:12px; color:var(--text); line-height:1.4; }
+.notif-ts { font-size:11px; color:var(--text-3); margin-top:2px; }
+.notif-unread-dot { width:7px; height:7px; border-radius:50%; background:var(--primary); flex-shrink:0; margin-top:4px; }
+.notif-empty { padding:28px; text-align:center; font-size:13px; color:var(--text-3); }
+
+/* User menu dropdown */
+.user-menu-dropdown {
+  position:fixed; top:56px; right:12px;
+  width:220px; background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg); box-shadow:var(--s-lg);
+  z-index:300; overflow:hidden;
+  animation:slideDown .15s ease;
+  display:none; flex-direction:column; padding:6px;
+}
+.user-menu-dropdown.open { display:flex; }
+.user-menu-info { padding:10px 10px 8px; display:flex; align-items:center; gap:10px; }
+.user-menu-name { font-size:13px; font-weight:700; }
+.user-menu-email { font-size:11px; color:var(--text-3); }
+.user-menu-divider { height:1px; background:var(--border); margin:2px 0; }
+.user-menu-item {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px; border-radius:var(--r-sm);
+  font-size:13px; color:var(--text-2);
+  cursor:pointer; background:transparent; border:none; width:100%;
+  transition:all .12s; text-align:left;
+}
+.user-menu-item:hover { background:var(--surface-2); color:var(--text); }
+.user-menu-item.danger { color:var(--danger); }
+.user-menu-item.danger:hover { background:rgba(244,63,94,.08); }
+
+/*──────────────────────────────────────────────
+  FORM INPUTS (in modals)
+──────────────────────────────────────────────*/
+.m-field { display:flex; flex-direction:column; gap:5px; }
+.m-label { font-size:12px; font-weight:600; color:var(--text-2); letter-spacing:.01em; }
+.m-input {
+  width:100%; padding:9px 11px;
+  border:1.5px solid var(--gray-200); border-radius:var(--r-md);
+  font-size:13px; background:var(--surface); color:var(--text);
+  transition:all .15s;
+}
+.m-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(79,70,229,.1); outline:none; }
+.m-input::placeholder { color:var(--text-3); }
+.m-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.color-palette { display:flex; gap:8px; flex-wrap:wrap; }
+.color-swatch {
+  width:26px; height:26px; border-radius:50%;
+  border:2.5px solid transparent; cursor:pointer;
+  transition:all .15s;
+}
+.color-swatch:hover { transform:scale(1.15); }
+.color-swatch.selected { border-color:var(--gray-800); transform:scale(1.15); }
+
+/*──────────────────────────────────────────────
+  TOASTS
+──────────────────────────────────────────────*/
+#toast-stack {
+  position:fixed; bottom:20px; right:20px;
+  display:flex; flex-direction:column; gap:8px; z-index:9999;
+}
+.toast {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 16px; border-radius:var(--r-lg);
+  background:var(--gray-900); color:#fff; font-size:13px;
+  box-shadow:var(--s-xl); min-width:260px; max-width:360px;
+  animation:toastIn .2s ease;
+}
+@keyframes toastIn { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+.toast.success { border-left:3px solid var(--success); }
+.toast.error   { border-left:3px solid var(--danger); }
+.toast.info    { border-left:3px solid var(--primary); }
+.toast-icon { font-size:17px; flex-shrink:0; }
+.toast-text { flex:1; }
+
+/*──────────────────────────────────────────────
+  SPINNER
+──────────────────────────────────────────────*/
+.spinner {
+  width:18px; height:18px; border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  animation:spin .6s linear infinite; flex-shrink:0;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinner-dark {
+  border-color:rgba(79,70,229,.2); border-top-color:var(--primary);
+}
+
+/* Badges */
+.badge {
+  display:inline-flex; align-items:center; gap:3px;
+  font-size:11px; font-weight:600; padding:3px 8px; border-radius:10px;
+}
+.badge-blue   { background:var(--indigo-50); color:var(--indigo-600); }
+.badge-green  { background:#f0fdf4; color:#16a34a; }
+.badge-warn   { background:#fffbeb; color:#d97706; }
+.badge-red    { background:#fff1f2; color:#e11d48; }
+.badge-gray   { background:var(--gray-100); color:var(--gray-500); border:1px solid var(--gray-200); }
+.badge-violet { background:#f5f3ff; color:#7c3aed; }
+
+/* Misc */
+.av { border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+.hidden { display:none !important; }
+.separator { height:1px; background:var(--border); margin:4px 0; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .auth-left { display:none; }
+  .auth-right { padding:24px 20px; }
+  #sidebar { display:none; }
+  .drawer { width:100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SHELL
+═══════════════════════════════════════════ -->
+<div id="auth-shell">
+  <!-- Left decorative panel -->
+  <div class="auth-left">
+    <div class="auth-left-orb orb1"></div>
+    <div class="auth-left-orb orb2"></div>
+    <div class="auth-brand">
+      <div class="auth-brand-icon"><i class="ti ti-layout-kanban"></i></div>
+      ProjectFlow
+    </div>
+    <div class="auth-left-content">
+      <div class="auth-left-headline">Ship projects faster, together.</div>
+      <div class="auth-left-sub">A modern workspace for teams who move fast — boards, tasks, and real-time collaboration in one place.</div>
+      <div class="auth-features">
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i class="ti ti-layout-kanban"></i></div>
+          <span class="auth-feature-text">Visual kanban boards with drag & drop</span>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i class="ti ti-messages"></i></div>
+          <span class="auth-feature-text">Comments & real-time team communication</span>
+        </div>
+        <div class="auth-feature">
+          <div class="auth-feature-icon"><i class="ti ti-sparkles"></i></div>
+          <span class="auth-feature-text">AI-powered task suggestions built in</span>
+        </div>
+      </div>
+      <div class="auth-demo-accounts">
+        <div class="auth-demo-title">Try with demo account</div>
+        <div class="auth-demo-grid" id="demo-grid"></div>
+        <div class="auth-emailjs-config" id="emailjs-config-panel">
+          <div class="auth-emailjs-title"><i class="ti ti-settings" style="font-size:13px"></i> EmailJS Config <span class="auth-emailjs-badge">optional</span></div>
+          <div class="auth-emailjs-fields">
+            <input class="auth-emailjs-input" id="ejs-pubkey" placeholder="Public Key" value="">
+            <input class="auth-emailjs-input" id="ejs-svcid" placeholder="Service ID" value="">
+            <input class="auth-emailjs-input" id="ejs-tplid" placeholder="Template ID" value="">
+          </div>
+          <button class="auth-emailjs-save" onclick="saveEmailJSConfig()">Save credentials</button>
+          <div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:6px;line-height:1.5">
+            Free at <strong>emailjs.com</strong> — needed for real OTP delivery.<br>Without it, OTP is shown on screen as fallback.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="auth-right">
+    <div class="auth-form-card">
+
+      <!-- LOGIN STEP -->
+      <div id="step-login">
+        <div class="auth-form-title">Welcome back 👋</div>
+        <div class="auth-form-sub">Sign in to your ProjectFlow account</div>
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchAuthTab('login')">Sign in</button>
+          <button class="tab-btn" onclick="switchAuthTab('register')">Create account</button>
+        </div>
+        <div id="login-error" class="error-msg hidden"><i class="ti ti-alert-circle"></i><span id="login-error-text"></span></div>
+        <div class="field">
+          <label>Email address</label>
+          <div class="field-wrap">
+            <i class="ti ti-mail field-icon"></i>
+            <input class="f-input" type="email" id="login-email" placeholder="you@company.io" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="field-wrap">
+            <i class="ti ti-lock field-icon"></i>
+            <input class="f-input" type="password" id="login-pass" placeholder="Your password" autocomplete="current-password">
+          </div>
+        </div>
+        <button class="btn-full btn-primary-full" onclick="doLogin()" id="login-btn">
+          <span id="login-btn-text">Sign in</span>
+        </button>
+      </div>
+
+      <!-- REGISTER STEP -->
+      <div id="step-register" class="hidden">
+        <div class="auth-form-title">Join ProjectFlow 🚀</div>
+        <div class="auth-form-sub">Create your free account in seconds</div>
+        <div class="tab-row">
+          <button class="tab-btn" onclick="switchAuthTab('login')">Sign in</button>
+          <button class="tab-btn active" onclick="switchAuthTab('register')">Create account</button>
+        </div>
+        <div id="reg-error" class="error-msg hidden"><i class="ti ti-alert-circle"></i><span id="reg-error-text"></span></div>
+        <div class="field-row">
+          <div class="field">
+            <label>First name</label>
+            <div class="field-wrap">
+              <i class="ti ti-user field-icon"></i>
+              <input class="f-input" type="text" id="reg-first" placeholder="Alex">
+            </div>
+          </div>
+          <div class="field">
+            <label>Last name</label>
+            <div class="field-wrap">
+              <i class="ti ti-user field-icon"></i>
+              <input class="f-input" type="text" id="reg-last" placeholder="Chen">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email address</label>
+          <div class="field-wrap">
+            <i class="ti ti-mail field-icon"></i>
+            <input class="f-input" type="email" id="reg-email" placeholder="you@company.io">
+          </div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="field-wrap">
+            <i class="ti ti-lock field-icon"></i>
+            <input class="f-input" type="password" id="reg-pass" placeholder="Min 8 characters">
+          </div>
+        </div>
+        <button class="btn-full btn-primary-full" onclick="doRegister()" id="reg-btn">
+          <span id="reg-btn-text">Create account & verify email</span>
+        </button>
+      </div>
+
+      <!-- OTP VERIFICATION STEP -->
+      <div id="step-otp" class="hidden">
+        <div class="otp-header">
+          <div class="otp-icon-wrap"><i class="ti ti-mail-check"></i></div>
+          <div class="otp-title">Check your email</div>
+          <div class="otp-sub">We sent a 6-digit code to <strong id="otp-email-display"></strong></div>
+        </div>
+        <div id="otp-send-status"></div>
+        <div id="otp-error" class="error-msg hidden"><i class="ti ti-alert-circle"></i><span id="otp-error-text"></span></div>
+        <div class="otp-digits">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="0" inputmode="numeric">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="1" inputmode="numeric">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="2" inputmode="numeric">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="3" inputmode="numeric">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="4" inputmode="numeric">
+          <input class="otp-digit" type="text" maxlength="1" data-idx="5" inputmode="numeric">
+        </div>
+        <button class="btn-full btn-primary-full" onclick="verifyOTP()" id="otp-btn">
+          <span id="otp-btn-text">Verify & sign in</span>
+        </button>
+        <div class="otp-resend" style="margin-top:16px">
+          Didn't get it? <button onclick="resendOTP()">Resend code</button>
+        </div>
+        <div style="text-align:center;margin-top:10px">
+          <button onclick="switchAuthTab('register')" style="font-size:13px;color:var(--text-3);background:none;border:none;cursor:pointer;">← Back</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP SHELL
+═══════════════════════════════════════════ -->
+<div id="app-shell">
+  <!-- Topbar -->
+  <div id="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-brand-icon"><i class="ti ti-layout-kanban"></i></div>
+      ProjectFlow
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+      <button class="icon-btn" id="notif-btn" onclick="toggleNotif()">
+        <i class="ti ti-bell"></i>
+        <span class="notif-badge hidden" id="notif-ct">0</span>
+      </button>
+      <div class="user-chip" onclick="toggleUserMenu()" id="user-chip">
+        <div class="av" id="topbar-av" style="width:28px;height:28px;font-size:11px;"></div>
+        <div>
+          <div class="user-chip-name" id="topbar-name"></div>
+        </div>
+        <i class="ti ti-chevron-down" style="font-size:13px;color:var(--text-3)"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div id="app-body">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Projects</div>
+        <div id="sidebar-proj-list"></div>
+        <button class="sidebar-add-btn" onclick="openNewProjectModal()">
+          <i class="ti ti-plus" style="font-size:16px"></i> New project
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-btn" onclick="logout()">
+          <i class="ti ti-logout" style="font-size:16px"></i> Sign out
+        </button>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div id="content">
+      <!-- Board header -->
+      <div class="board-header" id="board-header">
+        <div class="board-header-top">
+          <div class="board-proj-dot" id="proj-dot"></div>
+          <div class="board-title" id="board-title">Select a project</div>
+          <div class="board-header-right">
+            <div class="member-stack" id="header-members"></div>
+            <button class="btn btn-ghost btn-sm" onclick="openInviteModal()"><i class="ti ti-user-plus"></i> Invite</button>
+            <button class="btn btn-primary btn-sm" onclick="openTaskModal()"><i class="ti ti-plus"></i> Add task</button>
+            <button class="icon-btn" onclick="toggleProjMenu()" id="proj-menu-btn" style="border-color:transparent">
+              <i class="ti ti-dots-vertical"></i>
+            </button>
+          </div>
+        </div>
+        <div class="progress-bar-row">
+          <div class="progress-bar"><div class="progress-fill" id="proj-progress" style="background:var(--primary)"></div></div>
+          <span class="progress-text" id="proj-pct">0 tasks · 0% done</span>
+        </div>
+        <div class="view-tabs">
+          <button class="view-tab active" id="tab-board" onclick="setView('board')"><i class="ti ti-layout-kanban"></i> Board</button>
+          <button class="view-tab" id="tab-list" onclick="setView('list')"><i class="ti ti-list"></i> List</button>
+          <button class="view-tab" id="tab-members" onclick="setView('members')"><i class="ti ti-users"></i> Members</button>
+        </div>
+      </div>
+
+      <!-- Stats bar -->
+      <div class="stats-bar" id="stats-bar"></div>
+
+      <!-- Views -->
+      <div id="view-board" style="display:flex;flex:1;overflow:hidden;">
+        <div class="kanban-wrap" id="kanban-cols"></div>
+      </div>
+      <div id="view-list" style="display:none;flex:1;overflow:hidden;">
+        <div class="list-wrap">
+          <div class="list-toolbar">
+            <select class="m-input" style="width:150px" onchange="setListSort(this.value)">
+              <option value="default">Default order</option>
+              <option value="priority">By priority</option>
+              <option value="due">By due date</option>
+            </select>
+            <select class="m-input" style="width:150px" onchange="setListFilter(this.value)">
+              <option value="">All priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="list-table-wrap">
+            <table class="list-table" id="list-table"><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div id="view-members" style="display:none;flex:1;overflow:hidden;">
+        <div class="members-wrap"><div class="members-grid" id="members-grid"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications dropdown -->
+<div class="notif-dropdown" id="notif-dropdown">
+  <div class="notif-head">
+    Notifications
+    <button class="notif-mark-all" onclick="markAllNotifRead()">Mark all read</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- User menu dropdown -->
+<div class="user-menu-dropdown" id="user-menu-dropdown">
+  <div class="user-menu-info">
+    <div class="av" id="usermenu-av" style="width:36px;height:36px;font-size:13px;"></div>
+    <div><div class="user-menu-name" id="usermenu-name"></div><div class="user-menu-email" id="usermenu-email"></div></div>
+  </div>
+  <div class="user-menu-divider"></div>
+  <button class="user-menu-item danger" onclick="logout()"><i class="ti ti-logout"></i> Sign out</button>
+</div>
+
+<!-- Project context menu -->
+<div class="user-menu-dropdown" id="proj-ctx-menu" style="right:20px;top:56px">
+  <button class="user-menu-item" onclick="openEditProjectModal()"><i class="ti ti-edit"></i> Edit project</button>
+  <div class="user-menu-divider"></div>
+  <button class="user-menu-item danger" onclick="deleteCurrentProject()"><i class="ti ti-trash"></i> Delete project</button>
+</div>
+
+<!-- Task Drawer -->
+<div class="drawer-overlay hidden" id="drawer-overlay" onclick="closeDrawer()"></div>
+<div class="drawer hidden" id="task-drawer">
+  <div class="drawer-header">
+    <div class="drawer-header-row">
+      <div class="drawer-title" id="drawer-task-title">Task title</div>
+      <div style="display:flex;gap:4px">
+        <button class="icon-btn" onclick="editDrawerTask()" title="Edit" style="width:30px;height:30px;font-size:15px;"><i class="ti ti-edit"></i></button>
+        <button class="icon-btn" onclick="deleteDrawerTask()" title="Delete" style="width:30px;height:30px;font-size:15px;color:var(--danger)"><i class="ti ti-trash"></i></button>
+        <button class="drawer-close" onclick="closeDrawer()"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+    <div class="drawer-tags" id="drawer-tags"></div>
+  </div>
+  <div class="drawer-body">
+    <div class="meta-grid">
+      <div class="meta-row"><span class="meta-lbl">Status</span><select class="meta-sel" id="drawer-status" onchange="updateDrawerStatus()"></select></div>
+      <div class="meta-row"><span class="meta-lbl">Priority</span><span id="drawer-priority-chip"></span></div>
+      <div class="meta-row"><span class="meta-lbl">Assignee</span><span id="drawer-assignee-info"></span></div>
+      <div class="meta-row"><span class="meta-lbl">Due date</span><span id="drawer-due-info"></span></div>
+    </div>
+    <div>
+      <div class="section-label">Description</div>
+      <p id="drawer-desc" style="font-size:13px;line-height:1.6;color:var(--text-2)"></p>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="section-label" style="margin-bottom:0">AI Assist</div>
+        <button class="ai-assist-btn" id="ai-btn" onclick="getAISuggestion()">
+          <i class="ti ti-sparkles"></i> Suggest next steps
+        </button>
+      </div>
+      <div id="ai-output"></div>
+    </div>
+    <div>
+      <div class="section-label">Comments (<span id="drawer-comment-count">0</span>)</div>
+      <div class="comments-list" id="comments-list"></div>
+      <div id="typing-indicator" class="typing-indicator hidden"></div>
+      <div class="comment-form" style="margin-top:12px">
+        <div id="comment-av" class="av" style="width:30px;height:30px;font-size:11px;flex-shrink:0;margin-top:2px"></div>
+        <div class="comment-input-wrap">
+          <textarea class="f-textarea" id="comment-input" placeholder="Write a comment… (Ctrl+Enter to post)" rows="2" oninput="handleCommentTyping()"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px">
+            <button class="btn btn-primary btn-sm" onclick="postComment()">Post comment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal container -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- Toast stack -->
+<div id="toast-stack"></div>
+
+<script>
+/*═══════════════════════════════════════════════════════════
+  PROJECTFLOW — Clean rewrite
+  Storage model:
+    pf_users   → shared across ALL tabs (every registered user)
+    pf_otp     → shared OTP codes across tabs
+    pf_sess_X  → per-user session data (projects/tasks/etc) keyed by userId
+═══════════════════════════════════════════════════════════*/
+
+/* ── Constants ── */
+const AV_BG   = ['#eef2ff','#f5f3ff','#ecfdf5','#fffbeb','#fff1f2','#e0f2fe','#fdf4ff','#fff7ed'];
+const AV_TEXT = ['#4f46e5','#7c3aed','#059669','#d97706','#e11d48','#0284c7','#a21caf','#ea580c'];
+const PROJ_COLORS = ['#4f46e5','#7c3aed','#059669','#d97706','#e11d48','#0284c7','#c026d3','#0d9488'];
+const PRIORITY = {
+  high:   {label:'High',   color:'#e11d48', bg:'rgba(225,29,72,.1)',  icon:'ti-flag-3'},
+  medium: {label:'Medium', color:'#d97706', bg:'rgba(217,119,6,.1)',  icon:'ti-flag-2'},
+  low:    {label:'Low',    color:'#059669', bg:'rgba(5,150,105,.1)',   icon:'ti-flag'},
+};
+const NOTIF_ICONS  = {comment:'ti-message',assign:'ti-user-check',created:'ti-plus',moved:'ti-arrows-transfer-up',invite:'ti-user-plus',due:'ti-clock'};
+const NOTIF_COLORS = {comment:'#4f46e5',assign:'#7c3aed',created:'#059669',moved:'#0284c7',invite:'#059669',due:'#d97706'};
+
+/* ════════════════════════════════════════════
+   SHARED STORAGE (visible to ALL browser tabs
+   on the same origin — solves cross-tab invite)
+   ════════════════════════════════════════════ */
+const KEY_USERS = 'pf_users_v1';   // all registered users
+const KEY_OTP   = 'pf_otp_v1';    // pending OTP codes
+
+function getSharedUsers() {
+  try { return JSON.parse(localStorage.getItem(KEY_USERS) || '[]'); } catch { return []; }
+}
+function setSharedUsers(arr) { localStorage.setItem(KEY_USERS, JSON.stringify(arr)); }
+
+function findUser(email) {
+  return getSharedUsers().find(u => u.email === email.toLowerCase()) || null;
+}
+function findUserById(id) {
+  // Check session DB first, then shared
+  const su = (SESSION.users||[]).find(u=>u.id===id);
+  if(su) return su;
+  return getSharedUsers().find(u => u.id === id) || null;
+}
+function upsertSharedUser(user) {
+  const all = getSharedUsers();
+  const idx = all.findIndex(u => u.id === user.id);
+  if(idx>=0) all[idx]=user; else all.push(user);
+  setSharedUsers(all);
+}
+
+function getOTPStore() { try { return JSON.parse(localStorage.getItem(KEY_OTP)||'{}'); } catch { return {}; } }
+function setOTPStore(obj) { localStorage.setItem(KEY_OTP, JSON.stringify(obj)); }
+function saveOTP(email, code) {
+  const store = getOTPStore();
+  store[email.toLowerCase()] = { code, expires: Date.now()+10*60*1000, attempts:0 };
+  setOTPStore(store);
+}
+function getOTP(email) { return getOTPStore()[email.toLowerCase()] || null; }
+function deleteOTP(email) { const s=getOTPStore(); delete s[email.toLowerCase()]; setOTPStore(s); }
+function bumpOTPAttempt(email) {
+  const s=getOTPStore();
+  if(s[email.toLowerCase()]) { s[email.toLowerCase()].attempts=(s[email.toLowerCase()].attempts||0)+1; setOTPStore(s); }
+}
+
+/* ════════════════════════════════════════════
+   PER-USER SESSION DATA
+   Each user gets their own storage key so
+   their projects/tasks never bleed into others
+   ════════════════════════════════════════════ */
+let CURRENT_USER_ID = localStorage.getItem('pf_active_user') || null;
+
+function sessionKey(uid) { return `pf_sess_${uid}`; }
+
+function loadSession(uid) {
+  try {
+    const raw = localStorage.getItem(sessionKey(uid));
+    if(raw) return JSON.parse(raw);
+  } catch {}
+  return { projects:[], columns:[], tasks:[], notifications:[], users:[] };
+}
+function saveSession() {
+  if(!CURRENT_USER_ID) return;
+  // Sync all known users into session so member lookups work
+  SESSION.users = getSharedUsers();
+  localStorage.setItem(sessionKey(CURRENT_USER_ID), JSON.stringify(SESSION));
+}
+
+let SESSION = {}; // loaded on login
+
+/* ════════════════════════════════════════════
+   SEED demo user if not exists
+   ════════════════════════════════════════════ */
+(function seedDemo() {
+  const all = getSharedUsers();
+  if(!all.find(u=>u.email==='alex@projectflow.io')) {
+    all.push({id:'demo_alex_001',name:'Alex Chen',email:'alex@projectflow.io',password:'demo1234',verified:true,color:0});
+    setSharedUsers(all);
+  }
+})();
+
+/* ════════════════════════════════════════════
+   UTILITIES
+   ════════════════════════════════════════════ */
+function uid(p='') { return p+Math.random().toString(36).slice(2,10); }
+function initials(name='') { return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); }
+function avStyle(colorIdx, size=28) {
+  const i=(colorIdx||0)%AV_BG.length;
+  return `width:${size}px;height:${size}px;font-size:${Math.floor(size*.42)}px;background:${AV_BG[i]};color:${AV_TEXT[i]}`;
+}
+function timeAgo(ts) {
+  const s=(Date.now()-ts)/1000;
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+function fmtDate(d) { return d?new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'}):null; }
+function isOverdue(d) { if(!d) return false; const t=new Date(d); t.setHours(23,59,59); return t<new Date(); }
+function isToday(d) { return d&&new Date(d).toDateString()===new Date().toDateString(); }
+function toast(msg,type='info'){
+  const icons={success:'ti-circle-check',error:'ti-circle-x',info:'ti-info-circle'};
+  const colors={success:'#10b981',error:'#f43f5e',info:'#6366f1'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<i class="ti ${icons[type]} toast-icon" style="color:${colors[type]}"></i><span class="toast-text">${msg}</span>`;
+  document.getElementById('toast-stack').prepend(el);
+  setTimeout(()=>el.remove(),3800);
+}
+
+/* ════════════════════════════════════════════
+   AUTH
+   ════════════════════════════════════════════ */
+let otpPending = null; // {name,email,password,color,isNew}
+let currentOTPCode = '';
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===(tab==='register'?1:0)));
+  document.getElementById('step-login').classList.toggle('hidden', tab!=='login');
+  document.getElementById('step-register').classList.toggle('hidden', tab!=='register');
+  document.getElementById('step-otp').classList.add('hidden');
+  clearErrors();
+}
+function clearErrors() {
+  ['login-error','reg-error','otp-error'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.classList.add('hidden');
+  });
+}
+function showError(id,msg){
+  const el=document.getElementById(id);
+  if(el){el.classList.remove('hidden'); el.querySelector('span').textContent=msg;}
+}
+
+async function doLogin() {
+  clearErrors();
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  if(!email||!pass){showError('login-error','Please fill in both fields.');return;}
+  const user=findUser(email);
+  if(!user){showError('login-error','No account found with that email. Please sign up first.');return;}
+  if(user.password!==pass){showError('login-error','Incorrect password.');return;}
+  if(!user.verified){
+    otpPending={...user,isNew:false};
+    await triggerOTP(email,user.name.split(' ')[0]);
+    return;
+  }
+  enterApp(user);
+}
+
+async function doRegister() {
+  clearErrors();
+  const first=document.getElementById('reg-first').value.trim();
+  const last=document.getElementById('reg-last').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  if(!first){showError('reg-error','First name is required.');return;}
+  if(!email.includes('@')){showError('reg-error','Enter a valid email address.');return;}
+  if(pass.length<8){showError('reg-error','Password must be at least 8 characters.');return;}
+  if(findUser(email)){showError('reg-error','An account with this email already exists. Please sign in.');return;}
+  const color=(getSharedUsers().length)%AV_BG.length;
+  otpPending={name:`${first} ${last}`.trim(),email,password:pass,color,isNew:true};
+  await triggerOTP(email,first);
+}
+
+async function triggerOTP(email, firstName) {
+  currentOTPCode = String(Math.floor(100000+Math.random()*900000));
+  saveOTP(email, currentOTPCode);
+
+  // Prepare UI
+  document.querySelectorAll('.otp-digit').forEach(el=>{el.value='';el.classList.remove('filled');el.style.borderColor='';});
+  document.getElementById('otp-email-display').textContent=email;
+  ['step-login','step-register'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('step-otp').classList.remove('hidden');
+  document.getElementById('otp-send-status').innerHTML=
+    `<div class="otp-sending"><div class="spinner spinner-dark" style="width:16px;height:16px"></div> Sending verification code…</div>`;
+  document.getElementById('otp-btn').disabled=true;
+
+  let sent=false;
+
+  // Try user-configured EmailJS
+  const ejsPub=localStorage.getItem('pf_ejs_pub');
+  const ejsSvc=localStorage.getItem('pf_ejs_svc');
+  const ejsTpl=localStorage.getItem('pf_ejs_tpl');
+  if(ejsPub&&ejsSvc&&ejsTpl&&window.emailjs) {
+    try {
+      await emailjs.send(ejsSvc,ejsTpl,{to_email:email,to_name:firstName,otp_code:currentOTPCode},ejsPub);
+      sent=true;
+    } catch(e){ console.warn('EmailJS failed:',e); }
+  }
+
+  if(sent) {
+    document.getElementById('otp-send-status').innerHTML=
+      `<div class="otp-sent-ok"><i class="ti ti-circle-check"></i> Code sent to <strong>${email}</strong>. Check your inbox &amp; spam folder.</div>`;
+  } else {
+    // Always show on screen — never block the user
+    document.getElementById('otp-send-status').innerHTML=
+      `<div class="otp-fallback-box">
+         <i class="ti ti-shield-check"></i>
+         <div>
+           <strong>Your verification code:</strong>
+           <span class="otp-fallback-code">${currentOTPCode}</span>
+           <small>Enter this code below. To receive codes by real email, configure <a href="https://emailjs.com" target="_blank" style="color:#1d4ed8;font-weight:600">EmailJS</a> credentials on the left panel.</small>
+         </div>
+       </div>`;
+  }
+
+  document.getElementById('otp-btn').disabled=false;
+  document.querySelectorAll('.otp-digit')[0]?.focus();
+}
+
+async function resendOTP() {
+  if(!otpPending) return;
+  await triggerOTP(otpPending.email, otpPending.name.split(' ')[0]);
+}
+
+function verifyOTP() {
+  clearErrors();
+  const entered=Array.from(document.querySelectorAll('.otp-digit')).map(el=>el.value).join('');
+  if(entered.length<6){showError('otp-error','Please enter all 6 digits.');return;}
+  if(!otpPending){showError('otp-error','Session expired. Please start again.');return;}
+
+  const rec=getOTP(otpPending.email);
+  if(!rec||Date.now()>rec.expires){deleteOTP(otpPending.email);showError('otp-error','Code expired. Click Resend.');return;}
+  if((rec.attempts||0)>=5){showError('otp-error','Too many wrong attempts. Click Resend for a new code.');return;}
+
+  if(entered!==rec.code) {
+    bumpOTPAttempt(otpPending.email);
+    document.querySelectorAll('.otp-digit').forEach(el=>{el.style.borderColor='var(--danger)';el.value='';el.classList.remove('filled');});
+    document.querySelectorAll('.otp-digit')[0]?.focus();
+    const fresh=getOTP(otpPending.email);
+    const left=5-(fresh?.attempts||0);
+    showError('otp-error',`Incorrect code. ${left} attempt${left===1?'':'s'} left.`);
+    return;
+  }
+
+  // ✅ Correct!
+  deleteOTP(otpPending.email);
+
+  if(otpPending.isNew) {
+    const newUser={id:uid('u'),name:otpPending.name,email:otpPending.email,
+      password:otpPending.password,verified:true,color:otpPending.color};
+    upsertSharedUser(newUser); // ← written to shared store, visible to ALL tabs immediately
+    toast('Account created & verified! Welcome 🎉','success');
+    enterApp(newUser);
+  } else {
+    const user=findUser(otpPending.email);
+    if(user){user.verified=true;upsertSharedUser(user);}
+    toast('Email verified! Welcome back.','success');
+    enterApp(user||otpPending);
+  }
+  otpPending=null;
+}
+
+function enterApp(user) {
+  CURRENT_USER_ID=user.id;
+  localStorage.setItem('pf_active_user', user.id);
+  SESSION=loadSession(user.id);
+  // Merge all known users into session for member name lookups
+  SESSION.users=getSharedUsers();
+  otpPending=null;
+
+  document.getElementById('auth-shell').style.display='none';
+  document.getElementById('app-shell').style.display='flex';
+
+  // Topbar
+  document.getElementById('topbar-av').textContent=initials(user.name);
+  document.getElementById('topbar-av').setAttribute('style',avStyle(user.color,28));
+  document.getElementById('topbar-name').textContent=user.name.split(' ')[0];
+  // User menu
+  document.getElementById('usermenu-av').textContent=initials(user.name);
+  document.getElementById('usermenu-av').setAttribute('style',avStyle(user.color,36));
+  document.getElementById('usermenu-name').textContent=user.name;
+  document.getElementById('usermenu-email').textContent=user.email;
+  // Comment avatar
+  document.getElementById('comment-av').textContent=initials(user.name);
+  document.getElementById('comment-av').setAttribute('style',avStyle(user.color,30));
+
+  renderSidebar();
+  const firstProj=SESSION.projects.find(p=>p.members.includes(user.id));
+  if(firstProj) selectProject(firstProj.id); else showEmptyState();
+  renderNotifs();
+  simulateRealtime();
+}
+
+function logout() {
+  CURRENT_USER_ID=null;
+  SESSION={};
+  localStorage.removeItem('pf_active_user');
+  closeDropdowns();
+  document.getElementById('app-shell').style.display='none';
+  document.getElementById('auth-shell').style.display='flex';
+  switchAuthTab('login');
+}
+
+/* ════════════════════════════════════════════
+   DEMO ACCOUNT PANEL
+   ════════════════════════════════════════════ */
+function renderDemoAccounts() {
+  const grid=document.getElementById('demo-grid');
+  if(!grid) return;
+  const demo=findUser('alex@projectflow.io');
+  grid.innerHTML=demo?`
+    <button class="auth-demo-btn" onclick="quickLogin('${demo.id}')">
+      <div class="auth-demo-av" style="${avStyle(demo.color,28)};border-radius:50%">${initials(demo.name)}</div>
+      <span class="auth-demo-name">${demo.name}</span>
+      <span class="auth-demo-email">demo · password: demo1234</span>
+    </button>`:'';
+  // Restore saved EmailJS config
+  const p=localStorage.getItem('pf_ejs_pub'),s=localStorage.getItem('pf_ejs_svc'),t=localStorage.getItem('pf_ejs_tpl');
+  if(p) document.getElementById('ejs-pubkey').value=p;
+  if(s) document.getElementById('ejs-svcid').value=s;
+  if(t) document.getElementById('ejs-tplid').value=t;
+}
+function quickLogin(userId) {
+  const user=findUserById(userId);
+  if(!user){toast('Demo account not found','error');return;}
+  enterApp(user);
+}
+function saveEmailJSConfig() {
+  const pub=document.getElementById('ejs-pubkey').value.trim();
+  const svc=document.getElementById('ejs-svcid').value.trim();
+  const tpl=document.getElementById('ejs-tplid').value.trim();
+  if(!pub||!svc||!tpl){toast('Fill in all three fields','error');return;}
+  localStorage.setItem('pf_ejs_pub',pub);
+  localStorage.setItem('pf_ejs_svc',svc);
+  localStorage.setItem('pf_ejs_tpl',tpl);
+  toast('EmailJS saved — real OTP emails enabled ✅','success');
+}
+
+/* OTP digit keyboard nav */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderDemoAccounts();
+  const digits=document.querySelectorAll('.otp-digit');
+  digits.forEach((el,i)=>{
+    el.addEventListener('input',e=>{
+      const v=e.target.value.replace(/\D/g,'');
+      e.target.value=v?v[v.length-1]:'';
+      if(e.target.value){
+        e.target.classList.add('filled');
+        if(i<digits.length-1) digits[i+1].focus(); else verifyOTP();
+      } else { e.target.classList.remove('filled'); }
+    });
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Backspace'&&!el.value&&i>0){digits[i-1].focus();digits[i-1].value='';digits[i-1].classList.remove('filled');}
+    });
+    el.addEventListener('paste',e=>{
+      e.preventDefault();
+      const paste=e.clipboardData.getData('text').replace(/\D/g,'').slice(0,6);
+      paste.split('').forEach((ch,j)=>{if(digits[i+j]){digits[i+j].value=ch;digits[i+j].classList.add('filled');}});
+      if(paste.length===6) setTimeout(verifyOTP,80);
+      else if(digits[i+paste.length]) digits[i+paste.length].focus();
+    });
+  });
+  // Check for existing session
+  const uid=localStorage.getItem('pf_active_user');
+  if(uid){
+    const user=findUserById(uid);
+    if(user&&user.verified) enterApp(user);
+    else localStorage.removeItem('pf_active_user');
+  }
+});
+
+/* ════════════════════════════════════════════
+   APP STATE
+   ════════════════════════════════════════════ */
+const State={ currentProjectId:null, view:'board', draggingTaskId:null, openTaskId:null, listSort:'default', listFilter:'' };
+
+/* Getters always read from SESSION */
+function getProject(id){ return SESSION.projects?.find(p=>p.id===id)||null; }
+function getTask(id){ return SESSION.tasks?.find(t=>t.id===id)||null; }
+function projectCols(pid){ return (SESSION.columns||[]).filter(c=>c.project_id===pid).sort((a,b)=>a.position-b.position); }
+function colTasks(cid){ return (SESSION.tasks||[]).filter(t=>t.column_id===cid).sort((a,b)=>a.position-b.position); }
+
+/* ════════════════════════════════════════════
+   SIDEBAR
+   ════════════════════════════════════════════ */
+function renderSidebar() {
+  const myProjs=(SESSION.projects||[]).filter(p=>p.members.includes(CURRENT_USER_ID));
+  document.getElementById('sidebar-proj-list').innerHTML=myProjs.map(p=>{
+    const tc=(SESSION.tasks||[]).filter(t=>t.project_id===p.id).length;
+    return `<button class="sidebar-item${p.id===State.currentProjectId?' active':''}" onclick="selectProject('${p.id}')">
+      <div class="sidebar-item-dot" style="background:${p.color}"></div>
+      <span class="sidebar-item-name">${p.name}</span>
+      <span class="sidebar-item-count">${tc}</span>
+    </button>`;
+  }).join('');
+}
+
+function selectProject(pid) {
+  State.currentProjectId=pid;
+  const p=getProject(pid); if(!p) return;
+  renderSidebar();
+  document.getElementById('proj-dot').style.background=p.color;
+  document.getElementById('board-title').textContent=p.name;
+  document.getElementById('proj-progress').style.background=p.color;
+  updateStats();
+  renderHeaderMembers();
+  setView(State.view);
+}
+
+function updateStats() {
+  const pid=State.currentProjectId;
+  const tasks=(SESSION.tasks||[]).filter(t=>t.project_id===pid);
+  const doneCols=(SESSION.columns||[]).filter(c=>c.project_id===pid&&c.name==='Done').map(c=>c.id);
+  const done=tasks.filter(t=>doneCols.includes(t.column_id)).length;
+  const pct=tasks.length?Math.round(done/tasks.length*100):0;
+  document.getElementById('proj-progress').style.width=pct+'%';
+  document.getElementById('proj-pct').textContent=`${tasks.length} tasks · ${pct}% done`;
+  const high=tasks.filter(t=>t.priority==='high').length;
+  const overdue=tasks.filter(t=>isOverdue(t.due_date)&&!doneCols.includes(t.column_id)).length;
+  document.getElementById('stats-bar').innerHTML=[
+    `<div class="stat-chip badge-blue"><i class="ti ti-layout-kanban" style="font-size:13px"></i>${tasks.length} total</div>`,
+    done?`<div class="stat-chip badge-green"><i class="ti ti-circle-check" style="font-size:13px"></i>${done} done</div>`:'',
+    high?`<div class="stat-chip badge-red"><i class="ti ti-flag-3" style="font-size:13px"></i>${high} high priority</div>`:'',
+    overdue?`<div class="stat-chip badge-warn"><i class="ti ti-clock" style="font-size:13px"></i>${overdue} overdue</div>`:'',
+  ].join('');
+}
+
+function renderHeaderMembers() {
+  const p=getProject(State.currentProjectId); if(!p) return;
+  document.getElementById('header-members').innerHTML=p.members.slice(0,5).map(mid=>{
+    const u=findUserById(mid); if(!u) return '';
+    return `<div class="member-av" title="${u.name}" style="${avStyle(u.color,28)};border-radius:50%;margin-left:-7px;border:2px solid var(--surface)">${initials(u.name)}</div>`;
+  }).join('')+(p.members.length>5?`<div class="member-av" style="width:28px;height:28px;background:var(--gray-100);color:var(--text-3);font-size:10px;font-weight:700;border-radius:50%;margin-left:-7px">+${p.members.length-5}</div>`:'');
+}
+
+function showEmptyState() {
+  State.currentProjectId=null;
+  document.getElementById('board-title').textContent='Welcome to ProjectFlow';
+  document.getElementById('proj-dot').style.background='var(--primary)';
+  document.getElementById('proj-pct').textContent='';
+  document.getElementById('header-members').innerHTML='';
+  document.getElementById('stats-bar').innerHTML='';
+  document.getElementById('proj-progress').style.width='0%';
+  document.getElementById('kanban-cols').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:60px 20px;gap:16px;text-align:center">
+      <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--indigo-100),var(--indigo-50));display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--primary)">
+        <i class="ti ti-layout-kanban"></i>
+      </div>
+      <div style="font-family:var(--font-display);font-size:20px;font-weight:700">No projects yet</div>
+      <div style="font-size:14px;color:var(--text-3);max-width:320px;line-height:1.6">Create your first project to start managing tasks and collaborating with your team.</div>
+      <button class="btn btn-primary" onclick="openNewProjectModal()" style="margin-top:8px"><i class="ti ti-plus"></i> Create first project</button>
+    </div>`;
+  document.getElementById('view-board').style.display='flex';
+  document.getElementById('view-list').style.display='none';
+  document.getElementById('view-members').style.display='none';
+}
+
+/* ════════════════════════════════════════════
+   VIEWS
+   ════════════════════════════════════════════ */
+function setView(v) {
+  State.view=v;
+  ['board','list','members'].forEach(x=>{
+    document.getElementById(`view-${x}`).style.display=x===v?'flex':'none';
+    document.getElementById(`tab-${x}`).classList.toggle('active',x===v);
+  });
+  if(v==='board') renderKanban();
+  if(v==='list')  renderList();
+  if(v==='members') renderMembers();
+}
+
+/* ════════════════════════════════════════════
+   KANBAN
+   ════════════════════════════════════════════ */
+function renderKanban() {
+  const pid=State.currentProjectId; if(!pid) return;
+  const cols=projectCols(pid);
+  const wrap=document.getElementById('kanban-cols');
+  wrap.innerHTML=cols.map(col=>{
+    const tasks=colTasks(col.id);
+    return `<div class="kanban-col" ondragover="onDragOver(event,'${col.id}')" ondrop="onDrop(event,'${col.id}')" ondragleave="onDragLeave(event,'${col.id}')">
+      <div class="kanban-col-head">
+        <div class="kanban-col-color" style="background:${col.color}"></div>
+        <span class="kanban-col-name">${col.name}</span>
+        <span class="kanban-col-count">${tasks.length}</span>
+        <button class="kanban-col-menu" onclick="deleteCol('${col.id}')" title="Delete column"><i class="ti ti-trash"></i></button>
+      </div>
+      <div class="kanban-cards" id="cards-${col.id}">
+        ${tasks.length===0?`<div class="empty-col"><i class="ti ti-inbox"></i><span>Drop tasks here</span></div>`:''}
+        ${tasks.map(taskCardHTML).join('')}
+      </div>
+      <button class="add-task-btn" onclick="openTaskModal('${col.id}')"><i class="ti ti-plus"></i> Add task</button>
+    </div>`;
+  }).join('');
+  // Add column button
+  wrap.innerHTML+=`<div style="padding-top:0"><div id="add-col-form-wrap">
+    <button class="add-col-btn" onclick="showAddColForm()"><i class="ti ti-plus"></i> Add column</button>
+  </div></div>`;
+  // Drag events
+  wrap.querySelectorAll('.task-card').forEach(card=>{
+    card.addEventListener('dragstart',e=>{State.draggingTaskId=card.dataset.id;card.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    card.addEventListener('dragend',()=>{card.classList.remove('dragging');State.draggingTaskId=null;clearDropZones();});
+  });
+}
+
+function taskCardHTML(t) {
+  const assignee=findUserById(t.assignee_id);
+  const p=PRIORITY[t.priority]||PRIORITY.medium;
+  const overdue=isOverdue(t.due_date), today=isToday(t.due_date);
+  const tags=(t.tags||[]).slice(0,3).map(tg=>`<span class="task-tag">${tg}</span>`).join('');
+  return `<div class="task-card" draggable="true" data-id="${t.id}" onclick="openDrawer('${t.id}')">
+    <div class="task-card-title">${t.title}</div>
+    ${t.description?`<div class="task-card-desc">${t.description}</div>`:''}
+    ${tags?`<div class="task-card-tags">${tags}</div>`:''}
+    <div class="task-card-footer">
+      <div class="task-card-left">
+        ${assignee?`<div class="av" title="${assignee.name}" style="${avStyle(assignee.color,22)};border-radius:50%">${initials(assignee.name)}</div>`:''}
+        <span class="prio-badge" style="background:${p.bg};color:${p.color}"><i class="ti ${p.icon}"></i>${p.label}</span>
+      </div>
+      <div class="task-card-right">
+        ${t.due_date?`<span class="task-due ${overdue?'overdue':today?'today':''}">${overdue?'<i class="ti ti-alert-circle"></i>':''} ${fmtDate(t.due_date)}</span>`:''}
+        ${(t.comments||[]).length?`<span class="task-comments-ct"><i class="ti ti-message"></i>${t.comments.length}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function onDragOver(e,cid){e.preventDefault();document.getElementById(`cards-${cid}`)?.classList.add('drop-zone');}
+function onDragLeave(e,cid){document.getElementById(`cards-${cid}`)?.classList.remove('drop-zone');}
+function clearDropZones(){document.querySelectorAll('.drop-zone').forEach(el=>el.classList.remove('drop-zone'));}
+function onDrop(e,cid){
+  e.preventDefault();clearDropZones();
+  if(!State.draggingTaskId) return;
+  const task=getTask(State.draggingTaskId); if(!task) return;
+  const oldCid=task.column_id;
+  task.column_id=cid;
+  saveSession();renderKanban();updateStats();
+  if(oldCid!==cid){const col=(SESSION.columns||[]).find(c=>c.id===cid);addNotif('moved',`Moved "${task.title}" → ${col?.name||'column'}`,task.id);}
+}
+
+function showAddColForm(){
+  document.getElementById('add-col-form-wrap').innerHTML=`<div class="add-col-form">
+    <label class="m-label">Column name</label>
+    <input class="m-input" id="new-col-name" placeholder="e.g. Testing" onkeydown="if(event.key==='Enter')addColumn();if(event.key==='Escape')renderKanban()">
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-primary btn-sm" onclick="addColumn()">Add</button>
+      <button class="btn btn-ghost btn-sm" onclick="renderKanban()">Cancel</button>
+    </div>
+  </div>`;
+  document.getElementById('new-col-name')?.focus();
+}
+function addColumn(){
+  const name=document.getElementById('new-col-name')?.value.trim();
+  if(!name){toast('Column name required','error');return;}
+  if(!SESSION.columns) SESSION.columns=[];
+  const pos=projectCols(State.currentProjectId).length;
+  SESSION.columns.push({id:uid('c'),name,color:'#888888',position:pos,project_id:State.currentProjectId});
+  saveSession();renderKanban();toast(`Column "${name}" added`,'success');
+}
+function deleteCol(cid){
+  const tasks=colTasks(cid);
+  if(tasks.length>0){toast('Move or delete all tasks first','error');return;}
+  const col=(SESSION.columns||[]).find(c=>c.id===cid);
+  if(!confirm(`Delete column "${col?.name}"?`)) return;
+  SESSION.columns=(SESSION.columns||[]).filter(c=>c.id!==cid);
+  saveSession();renderKanban();toast('Column deleted','success');
+}
+
+/* ════════════════════════════════════════════
+   LIST VIEW
+   ════════════════════════════════════════════ */
+function setListSort(v){State.listSort=v;renderList();}
+function setListFilter(v){State.listFilter=v;renderList();}
+function renderList(){
+  const pid=State.currentProjectId; if(!pid) return;
+  let tasks=(SESSION.tasks||[]).filter(t=>t.project_id===pid);
+  if(State.listFilter) tasks=tasks.filter(t=>t.priority===State.listFilter);
+  if(State.listSort==='priority'){const o={high:0,medium:1,low:2};tasks.sort((a,b)=>(o[a.priority]??3)-(o[b.priority]??3));}
+  else if(State.listSort==='due'){tasks.sort((a,b)=>{if(!a.due_date)return 1;if(!b.due_date)return -1;return new Date(a.due_date)-new Date(b.due_date);});}
+  const tbody=document.querySelector('#list-table tbody');
+  tbody.innerHTML=`<tr style="border-bottom:1px solid var(--border)">
+    <th style="text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface-2)">Task</th>
+    <th style="text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface-2)">Status</th>
+    <th style="text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface-2)">Assignee</th>
+    <th style="text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface-2)">Priority</th>
+    <th style="text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;background:var(--surface-2)">Due</th>
+  </tr>`+tasks.map(task=>{
+    const col=(SESSION.columns||[]).find(c=>c.id===task.column_id);
+    const u=findUserById(task.assignee_id);
+    const p=PRIORITY[task.priority]||PRIORITY.medium;
+    const ov=isOverdue(task.due_date);
+    return `<tr class="list-row" onclick="openDrawer('${task.id}')">
+      <td style="padding:11px 16px"><div class="list-task-title">${task.title}</div>${(task.tags||[]).slice(0,2).map(tg=>`<span class="task-tag" style="margin-right:3px">${tg}</span>`).join('')}</td>
+      <td style="padding:11px 16px">${col?`<span class="badge" style="background:${col.color}18;color:${col.color}">${col.name}</span>`:'-'}</td>
+      <td style="padding:11px 16px">${u?`<div style="display:flex;align-items:center;gap:6px"><div class="av" style="${avStyle(u.color,22)};border-radius:50%">${initials(u.name)}</div><span style="font-size:12px">${u.name.split(' ')[0]}</span></div>`:'-'}</td>
+      <td style="padding:11px 16px"><span class="prio-badge" style="background:${p.bg};color:${p.color}"><i class="ti ${p.icon}"></i>${p.label}</span></td>
+      <td style="padding:11px 16px;font-size:12px;color:${ov?'var(--danger)':'var(--text-3)'}">${task.due_date?fmtDate(task.due_date):'-'}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ════════════════════════════════════════════
+   MEMBERS VIEW
+   ════════════════════════════════════════════ */
+function renderMembers(){
+  const p=getProject(State.currentProjectId); if(!p) return;
+  document.getElementById('members-grid').innerHTML=p.members.map(mid=>{
+    const u=findUserById(mid); if(!u) return '';
+    const myTasks=(SESSION.tasks||[]).filter(t=>t.project_id===p.id&&t.assignee_id===mid);
+    const high=myTasks.filter(t=>t.priority==='high').length;
+    return `<div class="member-card">
+      <div class="member-card-top">
+        <div class="av" style="${avStyle(u.color,44)};border-radius:50%">${initials(u.name)}</div>
+        <div class="member-card-info">
+          <div class="member-card-name">${u.name}</div>
+          <div class="member-card-email">${u.email}</div>
+          <span class="badge ${u.id===p.owner_id?'badge-blue':'badge-gray'}">${u.id===p.owner_id?'Owner':'Member'}</span>
+        </div>
+        ${u.id!==p.owner_id&&u.id!==CURRENT_USER_ID?`<button onclick="removeMember('${p.id}','${u.id}')" style="background:transparent;border:none;color:var(--text-3);cursor:pointer;font-size:16px;padding:4px" title="Remove"><i class="ti ti-user-minus"></i></button>`:''}
+      </div>
+      <div class="member-stats">
+        <div class="member-stat"><span class="member-stat-num">${myTasks.length}</span><span class="member-stat-label">Tasks</span></div>
+        <div class="member-stat"><span class="member-stat-num" style="color:var(--danger)">${high}</span><span class="member-stat-label">High prio</span></div>
+      </div>
+      ${myTasks.slice(0,3).map(t=>{const pr=PRIORITY[t.priority]||PRIORITY.medium;return `<div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><span style="width:6px;height:6px;border-radius:50%;background:${pr.color};flex-shrink:0;display:inline-block"></span><span style="font-size:12px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</span></div>`;}).join('')}
+    </div>`;
+  }).join('');
+}
+function removeMember(pid,userId){
+  const p=getProject(pid); if(!p) return;
+  const u=findUserById(userId);
+  if(!confirm(`Remove ${u?.name||'this member'} from "${p.name}"?`)) return;
+  p.members=p.members.filter(m=>m!==userId);
+  (SESSION.tasks||[]).filter(t=>t.project_id===pid&&t.assignee_id===userId).forEach(t=>t.assignee_id=null);
+  saveSession();renderMembers();renderHeaderMembers();renderSidebar();toast('Member removed','info');
+}
+
+/* ════════════════════════════════════════════
+   TASK DRAWER
+   ════════════════════════════════════════════ */
+function openDrawer(taskId){
+  State.openTaskId=taskId;
+  const task=getTask(taskId); if(!task) return;
+  const p=PRIORITY[task.priority]||PRIORITY.medium;
+  const assignee=findUserById(task.assignee_id);
+  const ov=isOverdue(task.due_date);
+  document.getElementById('drawer-task-title').textContent=task.title;
+  document.getElementById('drawer-tags').innerHTML=(task.tags||[]).map(tg=>`<span class="task-tag">${tg}</span>`).join('');
+  const cols=projectCols(task.project_id);
+  document.getElementById('drawer-status').innerHTML=cols.map(c=>`<option value="${c.id}"${c.id===task.column_id?' selected':''}>${c.name}</option>`).join('');
+  document.getElementById('drawer-priority-chip').innerHTML=`<span class="prio-badge" style="background:${p.bg};color:${p.color}"><i class="ti ${p.icon}"></i>${p.label}</span>`;
+  document.getElementById('drawer-assignee-info').innerHTML=assignee
+    ?`<div style="display:flex;align-items:center;gap:7px"><div class="av" style="${avStyle(assignee.color,22)};border-radius:50%">${initials(assignee.name)}</div><span style="font-size:13px">${assignee.name}</span></div>`
+    :`<span style="font-size:13px;color:var(--text-3)">Unassigned</span>`;
+  document.getElementById('drawer-due-info').innerHTML=task.due_date
+    ?`<span style="font-size:13px;color:${ov?'var(--danger)':'var(--text)'}">${ov?'<i class="ti ti-alert-circle" style="margin-right:3px"></i>':''}${fmtDate(task.due_date)}</span>`
+    :`<span style="font-size:13px;color:var(--text-3)">Not set</span>`;
+  document.getElementById('drawer-desc').textContent=task.description||'No description added.';
+  document.getElementById('ai-output').innerHTML='';
+  renderDrawerComments(task);
+  document.getElementById('drawer-overlay').classList.remove('hidden');
+  document.getElementById('task-drawer').classList.remove('hidden');
+}
+function renderDrawerComments(task){
+  const comments=task.comments||[];
+  document.getElementById('drawer-comment-count').textContent=comments.length;
+  document.getElementById('comments-list').innerHTML=comments.length===0
+    ?`<div class="no-comments"><i class="ti ti-message-off"></i> No comments yet</div>`
+    :comments.map(c=>{
+        const cu=findUserById(c.user_id)||{name:'Unknown',color:0};
+        return `<div class="comment-item">
+          <div class="av" style="${avStyle(cu.color,28)};border-radius:50%;flex-shrink:0;margin-top:2px">${initials(cu.name)}</div>
+          <div class="comment-bubble">
+            <div class="comment-meta">
+              <span class="comment-author">${cu.name}</span>
+              <span class="comment-time">${timeAgo(c.created_at)}</span>
+              ${c.user_id===CURRENT_USER_ID?`<button class="comment-del" onclick="deleteComment('${task.id}','${c.id}')"><i class="ti ti-trash"></i></button>`:''}
+            </div>
+            <div class="comment-text">${c.text}</div>
+          </div>
+        </div>`;
+      }).join('');
+}
+function updateDrawerStatus(){
+  const task=getTask(State.openTaskId); if(!task) return;
+  const newCol=document.getElementById('drawer-status').value;
+  const colName=(SESSION.columns||[]).find(c=>c.id===newCol)?.name;
+  task.column_id=newCol;
+  saveSession();
+  if(State.view==='board') renderKanban();
+  if(State.view==='list') renderList();
+  updateStats();
+  toast(`Status → ${colName}`,'success');
+}
+function closeDrawer(){
+  document.getElementById('drawer-overlay').classList.add('hidden');
+  document.getElementById('task-drawer').classList.add('hidden');
+  State.openTaskId=null;
+}
+function editDrawerTask(){
+  const task=getTask(State.openTaskId); if(!task) return;
+  const p=getProject(task.project_id);
+  const colOpts=projectCols(task.project_id).map(c=>`<option value="${c.id}"${c.id===task.column_id?' selected':''}>${c.name}</option>`).join('');
+  const memberOpts=`<option value="">Unassigned</option>`+(p?.members||[]).map(mid=>{const u=findUserById(mid);return u?`<option value="${u.id}"${u.id===task.assignee_id?' selected':''}>${u.name}</option>`:''}).join('');
+  openModal('Edit task',`
+    <div class="m-field"><label class="m-label">Title</label><input class="m-input" id="et-title" value="${task.title.replace(/"/g,'&quot;')}"></div>
+    <div class="m-field"><label class="m-label">Description</label><textarea class="m-input" id="et-desc" rows="3" style="resize:vertical">${task.description||''}</textarea></div>
+    <div class="m-row">
+      <div class="m-field"><label class="m-label">Column</label><select class="m-input" id="et-col">${colOpts}</select></div>
+      <div class="m-field"><label class="m-label">Priority</label><select class="m-input" id="et-prio"><option value="low"${task.priority==='low'?' selected':''}>Low</option><option value="medium"${task.priority==='medium'?' selected':''}>Medium</option><option value="high"${task.priority==='high'?' selected':''}>High</option></select></div>
+    </div>
+    <div class="m-row">
+      <div class="m-field"><label class="m-label">Assignee</label><select class="m-input" id="et-assignee">${memberOpts}</select></div>
+      <div class="m-field"><label class="m-label">Due date</label><input class="m-input" type="date" id="et-due" value="${task.due_date||''}"></div>
+    </div>
+    <div class="m-field"><label class="m-label">Tags (comma separated)</label><input class="m-input" id="et-tags" value="${(task.tags||[]).join(', ')}"></div>
+  `,()=>{
+    const title=document.getElementById('et-title').value.trim();
+    if(!title){toast('Title required','error');return;}
+    task.title=title;
+    task.description=document.getElementById('et-desc').value.trim();
+    task.column_id=document.getElementById('et-col').value;
+    task.priority=document.getElementById('et-prio').value;
+    task.assignee_id=document.getElementById('et-assignee').value||null;
+    task.due_date=document.getElementById('et-due').value||null;
+    task.tags=document.getElementById('et-tags').value.split(',').map(s=>s.trim()).filter(Boolean);
+    saveSession();closeModal();openDrawer(task.id);
+    if(State.view==='board') renderKanban();
+    if(State.view==='list') renderList();
+    updateStats();toast('Task updated','success');
+  },'Save changes');
+}
+function deleteDrawerTask(){
+  const task=getTask(State.openTaskId); if(!task) return;
+  if(!confirm(`Delete "${task.title}"?`)) return;
+  SESSION.tasks=(SESSION.tasks||[]).filter(t=>t.id!==task.id);
+  saveSession();closeDrawer();
+  if(State.view==='board') renderKanban();
+  if(State.view==='list') renderList();
+  updateStats();renderSidebar();toast('Task deleted','info');
+}
+function postComment(){
+  const text=document.getElementById('comment-input').value.trim();
+  if(!text) return;
+  const task=getTask(State.openTaskId); if(!task) return;
+  if(!task.comments) task.comments=[];
+  task.comments.push({id:uid('cm'),user_id:CURRENT_USER_ID,text,created_at:Date.now()});
+  saveSession();
+  document.getElementById('comment-input').value='';
+  renderDrawerComments(task);
+  addNotif('comment',`You commented on "${task.title}"`,task.id);
+  toast('Comment posted','success');
+}
+function deleteComment(taskId,commentId){
+  const task=getTask(taskId); if(!task) return;
+  task.comments=(task.comments||[]).filter(c=>c.id!==commentId);
+  saveSession();renderDrawerComments(task);
+}
+
+/* AI Assist */
+async function getAISuggestion(){
+  const task=getTask(State.openTaskId); if(!task) return;
+  const btn=document.getElementById('ai-btn');
+  const out=document.getElementById('ai-output');
+  btn.disabled=true;
+  btn.innerHTML=`<div class="spinner spinner-dark" style="width:13px;height:13px"></div> Thinking…`;
+  out.innerHTML=`<div class="ai-response-box"><div class="ai-response-label"><i class="ti ti-sparkles"></i> Generating…</div><div style="color:var(--text-3);font-size:12px">Please wait…</div></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:220,
+        messages:[{role:'user',content:`You are a project management AI. Give ONE actionable suggestion (2–3 sentences max) for this task.\nTask: "${task.title}"\nDescription: "${task.description||'none'}"\nPriority: ${task.priority}\nDue: ${task.due_date||'not set'}`}]})});
+    const data=await res.json();
+    const text=data.content?.map(b=>b.text||'').join('')||'No suggestion available.';
+    out.innerHTML=`<div class="ai-response-box"><div class="ai-response-label"><i class="ti ti-sparkles"></i> AI suggestion</div><p>${text}</p></div>`;
+  }catch{
+    out.innerHTML=`<div class="ai-response-box" style="border-color:#fecaca;background:#fef2f2"><p style="color:var(--danger);font-size:13px">Could not connect. Please try again.</p></div>`;
+  }
+  btn.disabled=false;
+  btn.innerHTML=`<i class="ti ti-sparkles"></i> Suggest again`;
+}
+
+/* ════════════════════════════════════════════
+   TASK MODAL (create)
+   ════════════════════════════════════════════ */
+function openTaskModal(defaultColId){
+  const pid=State.currentProjectId; if(!pid) return;
+  const cols=projectCols(pid);
+  const p=getProject(pid);
+  const colOpts=cols.map(c=>`<option value="${c.id}"${c.id===defaultColId?' selected':''}>${c.name}</option>`).join('');
+  const memberOpts=`<option value="">Unassigned</option>`+(p?.members||[]).map(mid=>{const u=findUserById(mid);return u?`<option value="${u.id}">${u.name}</option>`:''}).join('');
+  openModal('Add task',`
+    <div class="m-field"><label class="m-label">Title *</label><input class="m-input" id="nt-title" placeholder="What needs to be done?" autofocus></div>
+    <div class="m-field"><label class="m-label">Description</label><textarea class="m-input" id="nt-desc" rows="3" placeholder="Add context…" style="resize:vertical"></textarea></div>
+    <div class="m-row">
+      <div class="m-field"><label class="m-label">Column</label><select class="m-input" id="nt-col">${colOpts}</select></div>
+      <div class="m-field"><label class="m-label">Priority</label><select class="m-input" id="nt-prio"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div>
+    </div>
+    <div class="m-row">
+      <div class="m-field"><label class="m-label">Assignee</label><select class="m-input" id="nt-assignee">${memberOpts}</select></div>
+      <div class="m-field"><label class="m-label">Due date</label><input class="m-input" type="date" id="nt-due"></div>
+    </div>
+    <div class="m-field"><label class="m-label">Tags (comma separated)</label><input class="m-input" id="nt-tags" placeholder="design, frontend"></div>
+  `,()=>{
+    const title=document.getElementById('nt-title').value.trim();
+    if(!title){toast('Task title is required','error');return;}
+    if(!SESSION.tasks) SESSION.tasks=[];
+    const colId=document.getElementById('nt-col').value;
+    const newTask={
+      id:uid('t'),title,description:document.getElementById('nt-desc').value.trim(),
+      project_id:pid,column_id:colId,
+      assignee_id:document.getElementById('nt-assignee').value||null,
+      priority:document.getElementById('nt-prio').value,
+      tags:document.getElementById('nt-tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+      due_date:document.getElementById('nt-due').value||null,
+      position:colTasks(colId).length,comments:[],created_at:Date.now()
+    };
+    SESSION.tasks.push(newTask);
+    saveSession();closeModal();
+    if(State.view==='board') renderKanban();
+    if(State.view==='list') renderList();
+    updateStats();renderSidebar();
+    addNotif('created',`Task "${title}" created`,newTask.id);
+    toast(`"${title}" created`,'success');
+  },'Create task');
+}
+
+/* ════════════════════════════════════════════
+   PROJECT MODALS
+   ════════════════════════════════════════════ */
+let selColor=PROJ_COLORS[0];
+function pickColor(el,color){selColor=color;document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('selected'));el.classList.add('selected');}
+
+function openNewProjectModal(){
+  selColor=PROJ_COLORS[0];
+  openModal('New project',`
+    <div class="m-field"><label class="m-label">Project name *</label><input class="m-input" id="np-name" placeholder="e.g. Marketing Campaign" autofocus></div>
+    <div class="m-field"><label class="m-label">Description</label><textarea class="m-input" id="np-desc" rows="2" placeholder="What is this project about?"></textarea></div>
+    <div class="m-field"><label class="m-label">Color</label><div class="color-palette">${PROJ_COLORS.map((c,i)=>`<div class="color-swatch${i===0?' selected':''}" style="background:${c}" onclick="pickColor(this,'${c}')"></div>`).join('')}</div></div>
+  `,()=>{
+    const name=document.getElementById('np-name').value.trim();
+    if(!name){toast('Project name required','error');return;}
+    if(!SESSION.projects) SESSION.projects=[];
+    if(!SESSION.columns) SESSION.columns=[];
+    const pid=uid('p');
+    SESSION.projects.push({id:pid,name,description:document.getElementById('np-desc').value.trim(),color:selColor,owner_id:CURRENT_USER_ID,members:[CURRENT_USER_ID]});
+    [['Backlog','#888888'],['In Progress','#4f46e5'],['Review','#d97706'],['Done','#059669']].forEach(([n,c],i)=>{
+      SESSION.columns.push({id:uid('c'),name:n,color:c,position:i,project_id:pid});
+    });
+    saveSession();closeModal();renderSidebar();selectProject(pid);
+    toast(`Project "${name}" created`,'success');
+  },'Create project');
+}
+
+function openEditProjectModal(){
+  closeProjMenu();
+  const p=getProject(State.currentProjectId); if(!p) return;
+  selColor=p.color;
+  openModal('Edit project',`
+    <div class="m-field"><label class="m-label">Project name</label><input class="m-input" id="ep-name" value="${p.name.replace(/"/g,'&quot;')}"></div>
+    <div class="m-field"><label class="m-label">Description</label><textarea class="m-input" id="ep-desc" rows="2">${p.description||''}</textarea></div>
+    <div class="m-field"><label class="m-label">Color</label><div class="color-palette">${PROJ_COLORS.map(c=>`<div class="color-swatch${c===p.color?' selected':''}" style="background:${c}" onclick="pickColor(this,'${c}')"></div>`).join('')}</div></div>
+  `,()=>{
+    const name=document.getElementById('ep-name').value.trim();
+    if(!name){toast('Name required','error');return;}
+    p.name=name;p.description=document.getElementById('ep-desc').value.trim();p.color=selColor;
+    saveSession();closeModal();renderSidebar();selectProject(p.id);toast('Project updated','success');
+  },'Save changes');
+}
+
+function deleteCurrentProject(){
+  closeProjMenu();
+  const p=getProject(State.currentProjectId); if(!p) return;
+  if(!confirm(`Delete "${p.name}"? All tasks will be permanently lost.`)) return;
+  SESSION.projects=(SESSION.projects||[]).filter(x=>x.id!==p.id);
+  SESSION.columns=(SESSION.columns||[]).filter(c=>c.project_id!==p.id);
+  SESSION.tasks=(SESSION.tasks||[]).filter(t=>t.project_id!==p.id);
+  saveSession();renderSidebar();
+  const next=(SESSION.projects||[]).find(x=>x.members.includes(CURRENT_USER_ID));
+  if(next) selectProject(next.id); else showEmptyState();
+  toast('Project deleted','info');
+}
+
+function openInviteModal(){
+  const p=getProject(State.currentProjectId); if(!p) return;
+  openModal('Invite member',`
+    <div style="background:var(--primary-l);border:1px solid rgba(79,70,229,.2);border-radius:var(--r-md);padding:10px 13px;font-size:13px;color:var(--primary);display:flex;align-items:flex-start;gap:8px">
+      <i class="ti ti-info-circle" style="font-size:16px;flex-shrink:0;margin-top:1px"></i>
+      <span>The person must have already <strong>signed up</strong> on ProjectFlow with that email.</span>
+    </div>
+    <div class="m-field"><label class="m-label">Email address</label><input class="m-input" id="inv-email" type="email" placeholder="colleague@example.com" autofocus></div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Current members (${p.members.length})</div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto">
+        ${p.members.map(mid=>{const u=findUserById(mid);if(!u)return '';
+          return `<div style="display:flex;align-items:center;gap:10px">
+            <div class="av" style="${avStyle(u.color,30)};border-radius:50%">${initials(u.name)}</div>
+            <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${u.name}</div><div style="font-size:11px;color:var(--text-3)">${u.email}</div></div>
+            <span class="badge ${u.id===p.owner_id?'badge-blue':'badge-gray'}">${u.id===p.owner_id?'Owner':'Member'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `,()=>{
+    const email=document.getElementById('inv-email').value.trim().toLowerCase();
+    if(!email){toast('Please enter an email address','error');return;}
+    // ALWAYS look in shared user registry — finds users from ANY tab/session
+    const u=getSharedUsers().find(x=>x.email===email&&x.verified);
+    if(!u){
+      toast('No verified ProjectFlow account found with that email. Ask them to create an account first.','error');
+      return;
+    }
+    if(p.members.includes(u.id)){toast(`${u.name} is already in this project.`,'error');return;}
+    p.members.push(u.id);
+    // Also add to local session users list for name display
+    if(!SESSION.users) SESSION.users=[];
+    if(!SESSION.users.find(x=>x.id===u.id)) SESSION.users.push(u);
+    saveSession();closeModal();
+    renderHeaderMembers();renderSidebar();
+    if(State.view==='members') renderMembers();
+    addNotif('invite',`You invited ${u.name} to "${p.name}"`,null);
+    toast(`${u.name} added to ${p.name} 🎉`,'success');
+  },'Add to project');
+}
+
+/* ════════════════════════════════════════════
+   MODAL ENGINE
+   ════════════════════════════════════════════ */
+let _modalConfirm=null;
+function openModal(title,body,onConfirm,confirmLabel='Confirm'){
+  _modalConfirm=onConfirm;
+  document.getElementById('modal-box').innerHTML=`
+    <div class="modal-header">
+      <div class="modal-title">${title}</div>
+      <button class="drawer-close" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="_modalConfirm&&_modalConfirm()">${confirmLabel}</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  setTimeout(()=>document.querySelector('#modal-box input,#modal-box textarea')?.focus(),80);
+}
+function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modal-overlay').classList.add('hidden');_modalConfirm=null;}
+
+/* ════════════════════════════════════════════
+   NOTIFICATIONS
+   ════════════════════════════════════════════ */
+function addNotif(type,msg,taskId){
+  if(!SESSION.notifications) SESSION.notifications=[];
+  SESSION.notifications.unshift({id:uid('n'),type,message:msg,task_id:taskId,created_at:Date.now(),read:false});
+  SESSION.notifications=SESSION.notifications.slice(0,50);
+  saveSession();renderNotifs();
+}
+function renderNotifs(){
+  const notifs=SESSION.notifications||[];
+  const unread=notifs.filter(n=>!n.read).length;
+  const ct=document.getElementById('notif-ct');
+  ct.textContent=unread>9?'9+':unread;
+  ct.classList.toggle('hidden',unread===0);
+  document.getElementById('notif-list').innerHTML=notifs.length===0
+    ?`<div class="notif-empty"><i class="ti ti-bell-off" style="font-size:28px;opacity:.3;display:block;margin-bottom:6px"></i>All caught up!</div>`
+    :notifs.slice(0,20).map(n=>{
+        const ic=NOTIF_ICONS[n.type]||'ti-bell',col=NOTIF_COLORS[n.type]||'#4f46e5';
+        return `<div class="notif-item${n.read?'':' unread'}" onclick="clickNotif('${n.id}')">
+          <div class="notif-icon-wrap" style="background:${col}18;color:${col}"><i class="ti ${ic}"></i></div>
+          <div class="notif-body"><div class="notif-msg">${n.message}</div><div class="notif-ts">${timeAgo(n.created_at)}</div></div>
+          ${!n.read?`<div class="notif-unread-dot"></div>`:''}
+        </div>`;
+      }).join('');
+}
+function clickNotif(nid){
+  const n=(SESSION.notifications||[]).find(x=>x.id===nid);
+  if(n){n.read=true;saveSession();renderNotifs();if(n.task_id)openDrawer(n.task_id);}
+  document.getElementById('notif-dropdown').classList.remove('open');
+}
+function markAllNotifRead(){(SESSION.notifications||[]).forEach(n=>n.read=true);saveSession();renderNotifs();}
+
+/* ════════════════════════════════════════════
+   DROPDOWNS
+   ════════════════════════════════════════════ */
+function toggleNotif(){const dd=document.getElementById('notif-dropdown');closeDropdowns();dd.classList.toggle('open');if(dd.classList.contains('open'))renderNotifs();}
+function toggleUserMenu(){const um=document.getElementById('user-menu-dropdown');closeDropdowns();um.classList.toggle('open');}
+function toggleProjMenu(){const pm=document.getElementById('proj-ctx-menu');closeDropdowns();pm.classList.toggle('open');}
+function closeProjMenu(){document.getElementById('proj-ctx-menu').classList.remove('open');}
+function closeDropdowns(){['notif-dropdown','user-menu-dropdown','proj-ctx-menu'].forEach(id=>document.getElementById(id)?.classList.remove('open'));}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#notif-btn')&&!e.target.closest('#notif-dropdown')) document.getElementById('notif-dropdown')?.classList.remove('open');
+  if(!e.target.closest('#user-chip')&&!e.target.closest('#user-menu-dropdown')) document.getElementById('user-menu-dropdown')?.classList.remove('open');
+  if(!e.target.closest('#proj-menu-btn')&&!e.target.closest('#proj-ctx-menu')) document.getElementById('proj-ctx-menu')?.classList.remove('open');
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!document.getElementById('modal-overlay').classList.contains('hidden')){closeModal();return;}
+    if(!document.getElementById('task-drawer').classList.contains('hidden')){closeDrawer();return;}
+  }
+  if(e.ctrlKey&&e.key==='Enter'&&document.activeElement===document.getElementById('comment-input')) postComment();
+});
+
+/* ════════════════════════════════════════════
+   SIMULATE REALTIME (only if project has members)
+   ════════════════════════════════════════════ */
+function simulateRealtime(){
+  setInterval(()=>{
+    if(!CURRENT_USER_ID||!State.currentProjectId) return;
+    const tasks=(SESSION.tasks||[]).filter(t=>t.project_id===State.currentProjectId);
+    if(!tasks.length) return;
+    const p=getProject(State.currentProjectId); if(!p) return;
+    const otherMemberIds=p.members.filter(id=>id!==CURRENT_USER_ID);
+    if(!otherMemberIds.length) return;
+    const task=tasks[Math.floor(Math.random()*tasks.length)];
+    const actor=findUserById(otherMemberIds[Math.floor(Math.random()*otherMemberIds.length)]);
+    if(!actor) return;
+    addNotif('comment',`${actor.name} viewed "${task.title}"`,task.id);
+  },30000);
+}
+</script>
+</body>
+</html>
